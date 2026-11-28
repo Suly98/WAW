@@ -21,6 +21,7 @@
       --panel-text: #f1eee8;
       --muted: #a9a399;
       --border: rgba(255, 255, 255, 0.12);
+      color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
@@ -28,6 +29,7 @@
     --panel-text: #f1eee8;
     --muted: #a9a399;
     --border: rgba(255, 255, 255, 0.12);
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--panel-text); }
@@ -38,33 +40,34 @@
   button:hover { background: rgba(124, 154, 107, 0.16); }
   button.on { background: var(--accent); color: var(--accent-text); border-color: transparent; }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #styles { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; z-index: 5; }
+  #styles { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; z-index: 5; }
   #styles button { padding: 9px 16px; font-weight: 600; }
-  #modes { position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; padding: 10px; z-index: 5; max-width: 220px; }
+  #modes { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 6px; padding: 10px; z-index: 5; max-width: 220px; }
   #modes h1 { font-size: 14px; margin: 0 0 2px; letter-spacing: .02em; }
   #modes p { margin: 0 0 6px; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
   #modes .row { display: flex; gap: 6px; flex-wrap: wrap; }
-  #floors { position: fixed; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 8px; z-index: 5; }
+  #floors { position: fixed; right: calc(12px + env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; padding: 8px; z-index: 5; }
   #floors .lbl { font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 2px; }
   #floors button { padding: 5px 8px; min-width: 52px; font-size: 12px; }
-  #caption { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 10px 18px; z-index: 5; text-align: center; display: none; min-width: 240px; }
+  #caption { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 10px 18px; z-index: 5; text-align: center; display: none; min-width: 240px; }
   #caption .fl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
   #caption .rm { font-size: 18px; font-weight: 650; margin-top: 2px; }
-  #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 8px 14px; font-size: 12.5px; color: var(--muted); z-index: 4; display: none; }
+  #hint { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 8px 14px; font-size: 12.5px; color: var(--muted); z-index: 4; display: none; }
   #bigname { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 8; font-size: clamp(36px, 7vw, 92px); font-weight: 750; letter-spacing: .01em; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.45); opacity: 0; transition: opacity .45s; text-align: center; padding: 0 16px; }
   #fade { position: fixed; inset: 0; background: #f6f2ea; opacity: 0; pointer-events: none; z-index: 7; transition: opacity .5s ease; }
   #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--bg); color: #e9e4da; z-index: 10; font-size: 15px; transition: opacity .6s; }
   #loading .bar { width: 220px; height: 4px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
   #loading .bar i { display: block; height: 100%; width: 0; background: #9fbf8c; transition: width .2s; }
   #cross { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 1px rgba(0,0,0,.35); z-index: 4; display: none; pointer-events: none; }
-  #fps { position: fixed; left: 12px; bottom: 10px; font-size: 11px; color: rgba(255,255,255,.7); z-index: 4; text-shadow: 0 1px 2px #000; }
+  #fps { position: fixed; left: calc(12px + env(safe-area-inset-left, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font-size: 11px; color: rgba(255,255,255,.7); z-index: 4; text-shadow: 0 1px 2px #000; }
+  @media (prefers-reduced-motion: reduce) { #bigname, #fade, #loading { transition-duration: 0.01ms !important; } }
   @media (max-width: 760px) {
-    #styles { top: auto; bottom: 70px; left: 16px; right: 16px; transform: none; justify-content: center; flex-wrap: wrap; }
+    #styles { top: auto; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); transform: none; justify-content: center; flex-wrap: wrap; }
     #styles button { padding: 7px 10px; font-size: 12px; }
-    #modes { left: 16px; right: 16px; max-width: none; }
+    #modes { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); max-width: none; }
     #modes p { display: none; }
     #modes .row { justify-content: center; }
-    #floors { right: 16px; top: 160px; transform: none; max-height: calc(100vh - 260px); overflow-y: auto; }
+    #floors { right: max(16px, env(safe-area-inset-right, 0px)); top: calc(160px + env(safe-area-inset-top, 0px)); transform: none; max-height: calc(100vh - 260px); overflow-y: auto; }
     #caption { bottom: 130px; width: calc(100% - 32px); }
     #hint { display: none !important; }
   }
@@ -1502,7 +1505,7 @@ function setCutLevel(k) {
   if (mode === 'doll') applyVisibility();
   if (mode === 'walk') teleportWalk(k < 0 ? 1 : k);
 }
-let intro = 0;   // opening move: straight down onto the open top floor, then into the dollhouse angle
+let intro = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0;   // opening move: straight down onto the open top floor, then into the dollhouse angle
 function startDollhouse() {
   mode = 'doll'; controls.enabled = true; exitPointerLock();
   setButtons(); applyVisibility();
@@ -1750,7 +1753,7 @@ async function init() {
   for (let i = 0; i < steps.length; i++) { msg.textContent = steps[i][0]; steps[i][1](); bar.style.width = Math.round((i + 1) / steps.length * 100) + '%'; await tick(); }
   lightTargets(); stepLights(0, true);
   startDollhouse(); setCutLevel(9); dollCamera(9);
-  camera.position.set(0, levelFocusY(9) + 70, 0.5); camera.lookAt(0, levelFocusY(9), 0);
+  if (intro < 1) { camera.position.set(0, levelFocusY(9) + 70, 0.5); camera.lookAt(0, levelFocusY(9), 0); }
   bakeShadows();
   $('loading').style.opacity = 0; setTimeout(() => $('loading').remove(), 700);
   // handles for debugging and automated checks
