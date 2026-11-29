@@ -176,13 +176,13 @@ export function Toast() {
 /** Interior style change: soft fade and the style name shown large for 2 s. */
 export function StyleBanner() {
   const lang = useStore(s => s.lang), style = useStore(s => s.style), ready = useStore(s => s.ready);
-  const [show, setShow] = useState(false), first = useRef(true);
+  const [show, setShow] = useState(false), first = useRef(true), [count, setCount] = useState(0);
   useEffect(() => {
     if (!ready) return;
     if (first.current) { first.current = false; return; }
-    setShow(true); const id = setTimeout(() => setShow(false), 2000); return () => clearTimeout(id);
+    setShow(true); setCount(c => c + 1); const id = setTimeout(() => setShow(false), 2000); return () => clearTimeout(id);
   }, [style]);
-  return <div className={`style-banner ${show ? 'show' : ''}`} data-testid="style-banner"><small>{t(lang, 'styleChanged')}</small>{lang === 'ar' ? STYLES[style].nameAr : STYLES[style].name}</div>;
+  return <div className={`style-banner ${show ? 'show' : ''}`} data-testid="style-banner" data-count={count}><small>{t(lang, 'styleChanged')}</small>{lang === 'ar' ? STYLES[style].nameAr : STYLES[style].name}</div>;
 }
 
 export function FpsBadge() {

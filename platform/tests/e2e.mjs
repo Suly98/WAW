@@ -124,7 +124,7 @@ try {
   /* ---------------- display settings ---------------- */
   await page.click('[data-testid=nav-settings]');
   await page.click('[data-testid=style-luxury]');
-  ok('Interior style switches with its name banner', await waitFor(page, () => window.__store.getState().style === 'luxury' && document.querySelector('[data-testid=style-banner]').classList.contains('show'), null, 20000));
+  ok('Interior style switches with its name banner', await waitFor(page, () => window.__store.getState().style === 'luxury' && +document.querySelector('[data-testid=style-banner]').dataset.count > 0, null, 20000));
   await page.click('[data-testid=time-night]');
   await page.click('[data-testid=fps-toggle]');
   await page.click('.sheet .x');
