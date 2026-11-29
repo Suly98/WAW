@@ -82,7 +82,7 @@ try {
   await shot(page, '03-floor5');
 
   // select a residence by clicking the mini-map (exercises plan→unit lookup)
-  const mm = await page.$('.minimap svg'); const box = await mm.boundingBox();
+  const mm = await page.$('.minimap svg'); const box = { ...(await mm.boundingBox()) };
   const vb = await S(page, () => { const v = document.querySelector('.minimap svg').viewBox.baseVal; return { x: v.x, y: v.y, width: v.width, height: v.height }; });
   const toPx = (x, z) => [box.x + ((x - vb.x) / vb.width) * box.width, box.y + ((z - vb.y) / vb.height) * box.height];
   await page.mouse.click(...toPx(15.8, 12));   // Flat 02 on level 5
@@ -160,6 +160,8 @@ try {
   await shot(page, '08-walk');
   await page.keyboard.press('PageUp');
   ok('PageUp walks to the next floor', await waitFor(page, () => window.__store.getState().walkLevel === 4, null, 15000));
+  await waitFor(page, () => !document.getElementById('fade') || +getComputedStyle(document.getElementById('fade')).opacity < 0.05, null, 15000);
+  Object.assign(box, await (await page.$('.minimap svg')).boundingBox());   // the map moves up in walk mode
   await page.mouse.click(...toPx(9.6, 6.5));   // corridor on the mini-map
   ok('Mini-map click teleports in walk mode', await waitFor(page, () => Math.abs(window.__bus.cam.z - 6.5) < 0.6, null, 15000));
 

@@ -234,7 +234,7 @@ export function CameraDirector() {
     }
     if (st.mode === 'walk') {
       const W = walk.current, k = W.keys;
-      if (bus.teleport) { const tp = bus.teleport; bus.teleport = null; teleport(tp.lv, tp.x, tp.z, tp.yaw); }
+      if (bus.teleport && !W.busy) { const tp = bus.teleport; bus.teleport = null; teleport(tp.lv, tp.x, tp.z, tp.yaw); }
       if (st.walkLevel !== W.lv && !W.busy) teleport(st.walkLevel);
       const f = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0) - bus.joy.z, s = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0) + bus.joy.x;
       const sp = (k.ShiftLeft || k.ShiftRight ? 2.5 : 1.25) * dt * Math.min(1, Math.hypot(f, s));
