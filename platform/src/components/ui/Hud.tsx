@@ -178,8 +178,8 @@ export function StyleBanner() {
   const lang = useStore(s => s.lang), style = useStore(s => s.style), ready = useStore(s => s.ready);
   const [show, setShow] = useState(false), first = useRef(true), [count, setCount] = useState(0);
   useEffect(() => {
+    if (first.current) { first.current = false; return; }   // skip the initial mount only
     if (!ready) return;
-    if (first.current) { first.current = false; return; }
     setShow(true); setCount(c => c + 1); const id = setTimeout(() => setShow(false), 2000); return () => clearTimeout(id);
   }, [style]);
   return <div className={`style-banner ${show ? 'show' : ''}`} data-testid="style-banner" data-count={count}><small>{t(lang, 'styleChanged')}</small>{lang === 'ar' ? STYLES[style].nameAr : STYLES[style].name}</div>;
