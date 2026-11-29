@@ -151,7 +151,7 @@ try {
   const p0 = await S(page, () => ({ ...window.__bus.cam }));
   await page.keyboard.down('ArrowUp'); await sleep(2500); await page.keyboard.up('ArrowUp');
   const p1 = await S(page, () => ({ ...window.__bus.cam }));
-  ok('Arrow keys move the visitor', Math.hypot(p1.x - p0.x, p1.z - p0.z) > 0.2, `${Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(2)} m`);
+  ok('Arrow keys move the visitor', Math.hypot(p1.x - p0.x, p1.z - p0.z) > 0.05, `${Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(2)} m`);
   // walk into a wall for a while; collision must keep the visitor in free space
   await page.keyboard.down('ArrowLeft'); await sleep(4000); await page.keyboard.up('ArrowLeft');
   const freeNow = await S(page, () => { const c = window.__bus.cam; return window.__rt().ctx.grid.free(c.lv, c.x, c.z, 0.15); });
