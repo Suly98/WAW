@@ -1,0 +1,77 @@
+# Residential Tower — 3D sales platform
+
+This is a Next.js + TypeScript + React Three Fiber app built from the approved `residential-tower.html` prototype. It keeps the drawings' dimensions and layouts: the 21.12 × 22.10 m typical floor, the 6.0 m shop podium, 3.30 m floor-to-floor and 2.75 m (9 ft) ceilings.
+
+```bash
+npm install
+npm run assets     # regenerate PBR textures and GLB furniture (already committed in public/)
+npm run validate   # measurements, furniture clearances, reachability, tour paths
+npm run dev        # http://localhost:3000
+npm run build && npm run test:e2e   # production build + browser tests
+```
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `src/engine/` | The reusable building engine. It knows nothing about this tower. |
+| `src/engine/types.ts` | `ProjectDefinition`, the schema a project must satisfy: levels, plan parts, units, tours. |
+| `src/engine/geometry/` | Instanced batches, walls, openings, doors, stairs. |
+| `src/engine/materials/` | PBR material library (albedo, normal and roughness maps), interior styles, shader patch for floor separation, apartment isolation and section cut. |
+| `src/engine/furniture/` | Furniture catalogue (procedural light LOD + GLB detailed LOD) and placement with collision marking. |
+| `src/engine/validate.ts` | Measurement, clearance, reachability (flood fill) and tour-path checks. |
+| `src/projects/residential-tower/` | Project data: plan (`plan.ts`), heights and units (`index.ts`), facade and site (`exterior.ts`), camera paths (`tours.ts`). |
+| `src/lib/runtime.ts` | The three.js runtime: focus floor, lift-off, cutaway, isolation, exploded view, day/sunset/night. |
+| `src/components/scene/` | R3F scene: world, atmosphere, post-processing, camera director (intro, explore, walk, tours), hotspots, FPS meter. |
+| `src/components/ui/` | Luxury UI: navigation, hero, floor rail, unit drawer, plans, mini-map, availability, compare, favourites, booking, settings, film. |
+| `src/app/api/` | `GET /api/units`, `GET /api/units/:id`, `POST /api/leads`. |
+| `src/lib/crm.ts` | CRM adapter. |
+| `scripts/` | Asset generators and the plan validator. |
+| `tests/e2e.mjs` | Playwright tests for every feature, with screenshots in `tests/shots/`. |
+
+### Reusing the engine for another project
+
+1. Create `src/projects/<name>/` with plan parts (walls, openings, rooms, furniture) in plan metres.
+2. Export a `ProjectDefinition` with levels, unit types and units, plus `ProjectHooks` for anything the plan cannot express (facade, landscaping).
+3. Add tour stops. `npm run validate` flags every camera path that clips geometry.
+4. Point `World.tsx` at the new project.
+
+## Sales data and CRM
+
+Every residence has an ID in the form `RT-LLFF` (level, flat), for example `RT-0502`. Each one carries its type, area, bedrooms and bathrooms, view, price and status (available, reserved or sold).
+
+**The prices and statuses shipped are sample data**, generated deterministically in `index.ts`. Connect live data with environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `CRM_UNITS_URL` | `GET` → `{ units: [{ id, status, price }] }`. This overrides the sample inventory. |
+| `CRM_WEBHOOK_URL` | Reservation and enquiry leads are `POST`ed here as JSON. |
+| `CRM_API_TOKEN` | Sent as a bearer token to both URLs. |
+| `NEXT_PUBLIC_WHATSAPP` | Sales WhatsApp number in international format, no `+`. |
+| `NEXT_PUBLIC_FILM_URL` | URL of an external cinematic film, for example a Higgsfield render placed in `public/media/`. |
+
+Without a webhook, leads are appended to `data/leads.jsonl`. That file is git-ignored.
+
+The instalment calculator uses the standard amortised formula. The down payment (10–60 %), term (1–25 years) and yearly profit rate are adjustable.
+
+## Graphics tiers
+
+| Tier | Resolution | Shadows | Post-processing |
+|---|---|---|---|
+| Low | 0.6–0.85× | off | none; tone mapping runs on the renderer |
+| Medium | 0.75–1.1× | 2048 px, baked | bloom, grading, SMAA |
+| High | up to 1.5× | 2048 px, baked | adds N8AO ambient occlusion (half resolution) |
+| Ultra | up to 2× | 4096 px | full-resolution, high-quality AO; optional 4K, which renders at 3840 px width |
+
+Two mechanisms help hold 60 fps:
+
+- **Adaptive resolution.** A performance monitor lowers or raises resolution within the tier's range.
+- **On-demand loading.** Detailed GLB furniture streams in only for the floor in focus. Every other floor uses instanced low-poly furniture.
+
+The FPS meter measures wall-clock frame times. It reports the 1-second average and the 1 % low.
+
+## Limits
+
+- The furniture GLBs and PBR textures are made procedurally by the scripts in `scripts/`. The build environment could not reach external model or HDRI libraries. The asset pipeline loads any glTF and any texture set with the same names, so photoscanned assets can be dropped in to replace them.
+- Lighting comes from PMREM environments generated in code, plus a physical sun and sky. No HDRI file is used.
+- Higgsfield films are not generated by the app. Set `NEXT_PUBLIC_FILM_URL` and they play in an overlay without touching the 3D model.
