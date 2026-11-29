@@ -42,7 +42,7 @@ export function Hotspots() {
     <group ref={group}>
       {list.map(u => {
         const [x0, x1, z0, z1] = u.rect, y = c.levels[u.level].y + P.heights.wallH / 2;
-        const on = hovered === u.id || selected === u.id;
+        const on = hovered === u.id && selected !== u.id;   // the selected unit is shown by isolation, not a tint
         return (
           <LevelBox key={u.id} lv={u.level} geo={geo} pos={[c.WX((x0 + x1) / 2), y, c.WZ((z0 + z1) / 2)]} scale={[x1 - x0 - 0.1, P.heights.wallH, z1 - z0 - 0.1]} on={on} color={STATUS_COLOR[u.status]} unit
             onOver={e => { stop(e); set({ hovered: u.id }); document.body.style.cursor = 'pointer'; }}
@@ -58,7 +58,7 @@ function LevelBox({ lv, geo, pos, scale, on, color = '#e9d9b8', unit, onOver, on
   const mesh = useRef<THREE.Mesh>(null!), mat = useRef<THREE.MeshBasicMaterial>(null!);
   useFrame((_, dt) => {
     const off = SHARED.uLevelOffset.value[lv]; if (mesh.current) mesh.current.position.set(pos[0], pos[1] + (off?.y || 0), pos[2]);
-    if (mat.current) mat.current.opacity += ((on ? (unit ? 0.32 : 0.2) : 0) - mat.current.opacity) * Math.min(1, dt * 10);
+    if (mat.current) mat.current.opacity += ((on ? (unit ? 0.22 : 0.16) : 0) - mat.current.opacity) * Math.min(1, dt * 10);
   });
   return (
     <mesh ref={mesh} geometry={geo} position={pos} scale={scale} onPointerOver={onOver} onPointerOut={onOut} onClick={onClick} renderOrder={5}>
