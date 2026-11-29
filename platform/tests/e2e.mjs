@@ -166,6 +166,7 @@ try {
   ok('Mini-map click teleports in walk mode', await waitFor(page, () => Math.abs(window.__bus.cam.z - 6.5) < 0.6, null, 15000));
 
   /* ---------------- tours ---------------- */
+  await S(page, () => document.pointerLockElement && document.exitPointerLock());   // a visitor presses Esc to release mouse-look
   await page.click('[data-testid=mode-explore]'); await sleep(500);
   await page.click('[data-testid=mode-tour]');
   ok('Building tour starts', await waitFor(page, () => window.__store.getState().tour?.segCount > 5, null, 20000));
