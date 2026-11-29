@@ -13,7 +13,8 @@ const Experience = dynamic(() => import('@/components/scene/Experience'), { ssr:
 
 export default function Shell() {
   const lang = useStore(s => s.lang), mode = useStore(s => s.mode), ready = useStore(s => s.ready);
-  useEffect(() => { hydrateStore(); const q = new URLSearchParams(location.search); if (q.get('skipIntro') === '1') useStore.getState().set({ mode: 'explore' }); }, []);
+  useEffect(() => { hydrateStore(); const q = new URLSearchParams(location.search); if (q.get('skipIntro') === '1') useStore.getState().set({ mode: 'explore' });
+    const ql = q.get('quality'); if (ql && ['low', 'medium', 'high', 'ultra'].includes(ql)) useStore.getState().set({ quality: ql as any }); }, []);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; persist('lang', lang); }, [lang]);
   // expose a read-only handle for automated browser tests
   useEffect(() => { Object.assign(window as any, { __store: useStore, __rt: getRuntime, __bus: bus }); }, []);

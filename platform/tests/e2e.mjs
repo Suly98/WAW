@@ -42,7 +42,9 @@ const state = page => S(page, () => { const s = window.__store.getState(); retur
 const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.png'), timeout: 180000 }).catch(e => console.log('  (screenshot failed)', e.message));
 const waitFor = (page, fn, arg, timeout = 60000) => page.waitForFunction(fn, arg, { timeout, polling: 250 }).then(() => true).catch(() => false);
 
-async function open(viewport = { width: 1100, height: 680 }, query = '?skipIntro=1') {
+const TQ = process.env.TEST_QUALITY || 'low';   // software WebGL in CI; use high on a GPU machine
+async function open(viewport = { width: 960, height: 600 }, query = '?skipIntro=1') {
+  query += (query ? '&' : '?') + 'quality=' + TQ;
   const page = await browser.newPage({ viewport });
   page.setDefaultTimeout(150000);   // software-rendered WebGL in CI is slow
   const errors = [];
@@ -130,8 +132,9 @@ try {
   ok('Frame-rate meter reports a measured value', await waitFor(page, () => window.__store.getState().fps.avg > 0, null, 15000), (await state(page)).fps.avg + ' fps');
   await page.click('[data-testid=nav-settings]');
   await page.click('[data-testid=time-sunset]'); await page.click('[data-testid=q-low]');
-  ok('Graphics tier changes', (await state(page)).quality === 'low');
-  await page.click('[data-testid=q-ultra]'); await page.click('[data-testid=q-high]');
+  await page.click('[data-testid=q-high]');
+  ok('Graphics tier changes', (await state(page)).quality === 'high');
+  await page.click('[data-testid=q-medium]'); await page.click(`[data-testid=q-${TQ}]`);
   await page.click('[data-testid=time-day]'); await page.click('[data-testid=style-scandi]');
   await page.click('.sheet .x');
   await page.click('[data-testid=lv-all]'); await sleep(800);
