@@ -17,7 +17,8 @@ export function FpsMeter() {
     if (now - S.start >= 1000) {
       const n = S.frames.length, total = S.frames.reduce((a, b) => a + b, 0), sorted = [...S.frames].sort((a, b) => b - a);
       const worst = sorted.slice(0, Math.max(1, Math.ceil(n * 0.01))), lowMs = worst.reduce((a, b) => a + b, 0) / worst.length;
-      useStore.getState().set({ fps: { avg: Math.round((n * 1000) / total), low: Math.round(1000 / lowMs) } });
+      const r = (v: number) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v));   // keep a decimal on very slow devices
+      useStore.getState().set({ fps: { avg: r((n * 1000) / total), low: r(1000 / lowMs) } });
       S.frames = []; S.start = now;
     }
   });
