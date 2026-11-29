@@ -213,7 +213,7 @@ html[dir='rtl'] .style-banner { font-family: var(--ar); }
 /* tablet */
 @media (max-width: 1100px) {
   .nav nav button { padding: .5em .6em; font-size: .78rem; }
-  .drawer { inset-inline-end: 14px; width: min(420px, calc(100vw - 28px)); z-index: 19; }
+  .drawer { inset-inline-end: 160px; width: min(380px, calc(100vw - 400px)); z-index: 19; }
   .urow { grid-template-columns: 70px 80px 1fr 80px 90px 110px 16px; }
   .urow > :nth-child(3), .urow > :nth-child(6) { display: none; }
 }
