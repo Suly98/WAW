@@ -31,7 +31,9 @@ export async function submitLead(lead: Lead): Promise<{ delivered: 'crm' | 'loca
     if (!r.ok) throw new Error(`CRM responded ${r.status}`);
     return { delivered: 'crm' };
   }
-  const dir = path.join(process.cwd(), 'data');
+  // serverless hosts (Vercel) only allow writes to /tmp, which is temporary — set CRM_WEBHOOK_URL in production
+  const dir = process.env.VERCEL ? '/tmp' : path.join(process.cwd(), 'data');
+  if (process.env.VERCEL) console.log('[lead]', JSON.stringify(lead));   // visible in the Vercel logs
   await fs.mkdir(dir, { recursive: true });
   await fs.appendFile(path.join(dir, 'leads.jsonl'), JSON.stringify(lead) + '\n');
   return { delivered: 'local' };
