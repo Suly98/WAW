@@ -45,6 +45,7 @@ export class Runtime {
     this.hi = new Batch('detail', n, m => ['blob', 'downlight'].includes(m));
     this.hiPend = new Batch('detail-pendants', n);
     this.offsetTarget = new Array(n).fill(0);
+    project.levels.forEach((L, i) => { SHARED.uLevelY.value[i] = L.y; SHARED.uLevelH.value[i] = L.h; });
     this.computeStats();
   }
 
@@ -74,9 +75,9 @@ export class Runtime {
     this.envNight = pmrem.fromScene(grad('#3a4d76', '#1f293d', '#0d0e12'), 0).texture;
     // interior: soft-box room, neutral by day and warm at night
     const room = (warm: boolean) => {
-      const sc = new THREE.Scene(), box = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 12), new THREE.MeshBasicMaterial({ color: warm ? '#5a4332' : '#8f8a84', side: THREE.BackSide })); sc.add(box);
+      const sc = new THREE.Scene(), box = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 12), new THREE.MeshBasicMaterial({ color: warm ? '#6a5140' : '#c9c3ba', side: THREE.BackSide })); sc.add(box);
       const panel = (x: number, y: number, z: number, w: number, h: number, col: string, k: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); sc.add(m); };
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: warm ? '#3a2b20' : '#6f665c' })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.9; sc.add(floor);
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: warm ? '#5a4636' : '#b3a898' })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.9; sc.add(floor);
       if (warm) { panel(0, 2.95, 0, 3, 3, '#ffd9a6', 5); panel(-5.9, 0.4, 2, 2, 1.6, '#ffc98a', 3); panel(4, 0.2, -5.9, 1.6, 1.2, '#ffd3a0', 3); }
       else { panel(5.9, 0.6, 0, 5, 3.2, '#eef4ff', 7); panel(-1, 0.6, -5.9, 4, 3, '#fff6e8', 4); panel(0, 2.95, 0, 8, 8, '#ffffff', 1.4); }
       return sc;
@@ -135,7 +136,8 @@ export class Runtime {
     const lv = this.focus;
     if (!this.detail || lv < 0) { this.hi.dispose(); this.hiPend.dispose(); SHARED.uHideLod.value = -1; this.hiLevel = -2; return; }
     if (lv === this.hiLevel && this.style === this.hiStyle) return;
-    await loadModels();
+    await loadModels((k, m) => this.mats.adopt(k, m));
+    this.setTime(this.time);   // newly adopted materials need their environment
     if (lv !== this.focus) return;
     this.hi.dispose(); this.hiPend.dispose();
     const style = this.style, lampsBefore = this.ctx.lamps.length;
@@ -172,7 +174,7 @@ export class Runtime {
     const interior = this.mode === 'walk' || this.mode === 'tour';
     if (interior) {
       cutPlane.constant = 1e6;
-      const k = lv < 0 ? -1 : Math.min(c.ROOF, lv + 1);
+      const k = lv <= 0 ? -1 : Math.min(c.ROOF, lv + 1);   // ground level can step outside and look up: draw the whole tower
       batches.forEach(b => b.setCut(k)); c.pend.group.visible = this.hiPend.group.visible = true;
       c.fac.group.visible = true; c.facade.visible = true;
     } else {

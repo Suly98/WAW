@@ -15,24 +15,21 @@ function shop(ctx: EngineContext, [x0, x1, z0, z1, side]: [number, number, numbe
   const y = ctx.levels[0].y, lv = 0, A = ctx.arch;
   const Wd = side === 'e' ? z1 - z0 : x1 - x0, Dp = side === 'e' ? x1 - x0 : z1 - z0;
   const toP = (u: number, v: number) => side === 'e' ? [x1 - v, z0 + u] : side === 'n' ? [x0 + u, z0 + v] : [x0 + u, z1 - v];
-  const garments = ['toyA', 'toyB', 'toyC', 'mannequin', 'accent', 'carBody'];
   const put = (g: string, m: string, u: number, yy: number, v: number, su: number, sy: number, sv: number, solid = false) => {
     const [px, pz] = toP(u, v), alongU = side !== 'e', sx = alongU ? su : sv, sz = alongU ? sv : su;
     ctx.prim(A, g, m, px, y + yy, pz, sx, sy, sz, 0, 0, 0, lv);
     if (solid) ctx.grid.mark(lv, px - sx / 2, px + sx / 2, pz - sz / 2, pz + sz / 2);
   };
   for (let i = 0; i < 3; i++) put('box', 'shopLight', (Wd * (i + 0.5)) / 3, 5.4, Dp * 0.5, 0.9, 0.03, Math.min(2.2, Dp * 0.5));
-  for (const s of [-1, 1]) {
+  for (const s of [-1, 1]) {   // window display: low timber plinth with a few neutral products and a planter
     const u = Wd / 2 + s * Wd * 0.25;
-    put('cyl', 'frame', u, 0.02, 0.9, 0.36, 0.04, 0.36, true); put('cyl', 'mannequin', u, 0.55, 0.9, 0.06, 1.0, 0.06);
-    put('box', garments[(idx + s + 6) % 6], u, 1.25, 0.9, 0.42, 0.62, 0.24); put('sph', 'mannequin', u, 1.72, 0.9, 0.2, 0.24, 0.2);
+    put('box', 'woodBand', u, 0.2, 0.9, 1.3, 0.4, 0.6, true); put('box', 'white', u, 0.41, 0.9, 1.34, 0.02, 0.64);
+    put('box', 'mannequin', u - 0.38, 0.6, 0.9, 0.26, 0.36, 0.2); put('cyl', 'accent', u, 0.56, 0.9, 0.16, 0.28, 0.16); put('box', 'frame', u + 0.36, 0.5, 0.9, 0.3, 0.16, 0.22);
   }
-  for (const s of [-1, 1]) {
-    const u = Wd / 2 + s * Wd * 0.24, v = Dp * 0.48, len = Math.min(1.4, Wd * 0.32);
-    put('box', 'steel', u, 1.5, v, len, 0.03, 0.03); put('box', 'steel', u - len / 2, 0.75, v, 0.03, 1.5, 0.03); put('box', 'steel', u + len / 2, 0.75, v, 0.03, 1.5, 0.03);
-    for (let k = 0; k < 7; k++) put('box', garments[(k + idx) % 6], u - len / 2 + 0.12 + (k * (len - 0.24)) / 6, 1.12, v, 0.05, 0.72, 0.44);
-    const [ax, az] = toP(u - len / 2 - 0.05, v - 0.25), [bx, bz] = toP(u + len / 2 + 0.05, v + 0.25);
-    ctx.grid.mark(lv, Math.min(ax, bx), Math.max(ax, bx), Math.min(az, bz), Math.max(az, bz));
+  for (const s of [-1, 1]) {   // wall shelving along the sides
+    const u = Wd / 2 + s * (Wd / 2 - 0.5), v = Dp * 0.5, len = Math.min(2.6, Dp * 0.5);
+    for (let k = 0; k < 4; k++) put('box', 'woodBand', u, 0.5 + k * 0.5, v, 0.36, 0.03, len);
+    for (let k = 0; k < 3; k++) for (let j = 0; j < 4; j++) put('box', ['mannequin', 'white', 'accent', 'frame'][(k + j + idx) % 4], u, 0.62 + k * 0.5, v - len / 2 + 0.3 + j * (len - 0.6) / 3, 0.22, 0.2, 0.3);
   }
   const cu = idx === 0 ? 1.0 : Wd - 1.0;   // Shop 08: counter away from its toilet door
   put('box', 'woodBand', cu, 0.5, Dp - 1.3, 1.4, 1.0, 0.6, true); put('box', 'white', cu, 1.02, Dp - 1.3, 1.46, 0.04, 0.66);

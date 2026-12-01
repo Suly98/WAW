@@ -293,8 +293,44 @@ export const ITEMS: Record<string, ItemDef> = {
 
 
 /* ---------- detailed (GLB) versions for the focused floor ---------- */
-const sofaHi = (o: any, S: string, P: any) => { const L = o.L || 2.1; P.model('sofa_' + S, null, 0, 0, 0, 0, [L / 2.1, 1, 1]); };
+/** Contemporary low sofa: crisp upholstered blocks on a recessed plinth, loose back cushions, scanned throw pillows. */
+const sofaHi = (o: any, S: string, P: any) => {
+  const L = o.L || 2.1, arm = 0.16, n = L > 2.3 ? 3 : 2, inner = L - arm * 2, w = inner / n, leg = S === 'luxury' ? 'metal' : 'woodDark';
+  P.r(leg, 0, 0.05, 0.01, L - 0.16, 0.1, 0.74, 0.01);                                   // recessed plinth
+  P.r('fabric', 0, 0.21, 0.01, L, 0.22, 0.88, 0.03);                                      // base
+  P.r('fabric', 0, 0.5, -0.36, L, 0.44, 0.16, 0.035);                                     // back
+  for (const s of [-1, 1]) P.r('fabric', s * (L / 2 - arm / 2), 0.44, 0.01, arm, 0.3, 0.88, 0.035);   // arms
+  for (let i = 0; i < n; i++) {
+    const x = -inner / 2 + (i + 0.5) * w;
+    P.r('fabric', x, 0.385, 0.07, w - 0.012, 0.15, 0.66, 0.035);                          // seat cushion
+    P.r('fabric', x, 0.63, -0.2, w - 0.03, 0.36, 0.15, 0.05, -0.16, 0, 0);                // loose back cushion
+  }
+  if (!P.model('throw_pillows_01', null, -inner / 2 + 0.32, 0.455, -0.04, 0.25, 0.82)) { P.r('fabric2', -L / 2 + 0.42, 0.6, -0.1, 0.42, 0.42, 0.13, 0.07, -0.25, 0.25, 0); }
+  P.r('fabric3', inner / 2 - 0.3, 0.6, -0.08, 0.4, 0.38, 0.12, 0.06, -0.3, -0.3, 0);
+  if (S !== 'family') P.r('throw', L / 2 - arm - 0.26, 0.47, 0.13, 0.4, 0.025, 0.62, 0.01);
+};
 ITEMS.sofa.hi = sofaHi;
+ITEMS.coffee.hi = (o: any, S: string, P: any) => {
+  if (S !== 'luxury' || !P.model('modern_coffee_table_01', null, 0, 0, 0, PI / 2, [0.9, 1, 0.85])) {
+    if (S === 'family') return ITEMS.coffee.parts(o, S, P);
+    // slim oak top on a blackened-steel frame with a lower shelf
+    P.r('wood', 0, 0.4, 0, 1.0, 0.03, 0.55, 0.012); P.r('woodDark', 0, 0.15, 0, 0.9, 0.018, 0.45, 0.008);
+    for (const [x, z] of [[-0.46, -0.24], [0.46, -0.24], [-0.46, 0.24], [0.46, 0.24]]) P('box', 'metal', x, 0.2, z, 0.022, 0.4, 0.022);
+    for (const z of [-0.24, 0.24]) P('box', 'metal', 0, 0.375, z, 0.92, 0.02, 0.022);
+  }
+  const top = S === 'luxury' ? 0.39 : 0.415;
+  books(P, -0.2, top, 0.02, 3, 0.3);
+  P.model(S === 'luxury' ? 'brass_vase_01' : 'ceramic_vase_02', null, 0.24, top, -0.03, 0.4, S === 'luxury' ? 0.42 : 0.7);
+  P.model('wicker_basket_01', null, 0.05, 0.16, 0, 0.2, 0.9);
+};
+ITEMS.tv.hi = (o: any, S: string, P: any) => {
+  const w = o.w || 1.6;
+  if (!P.model('modern_wooden_cabinet', null, 0, 0, 0.01, 0, [w / 2.44, 0.8, 0.78])) return ITEMS.tv.parts(o, S, P);
+  const sw = Math.min(1.3, w - 0.2), top = 0.545;
+  P.r('screen', 0, top + 0.06 + 0.38, -0.12, sw, 0.74, 0.03, 0.008); P('box', 'screen', 0, top + 0.03, -0.12, 0.32, 0.06, 0.18); P('box', 'black', 0, top + 0.06 + 0.38, -0.104, sw - 0.02, 0.72, 0.002);
+  books(P, -w / 2 + 0.22, top, 0.05, 2); P.model('ceramic_vase_01', null, w / 2 - 0.2, top, 0.02, 0, 0.6);
+};
+ITEMS.chair.hi = (o: any, S: string, P: any) => { if (!P.model('modern_arm_chair_01', null, 0, 0, 0.04, 0, 0.6)) ITEMS.chair.parts(o, S, P); };
 ITEMS.dining.hi = (o: any, S: string, P: any) => {
   const ceil = o.ceil || 2.75;
   if (S === 'luxury') { P.r('top', 0, 0.74, 0, 1.64, 0.05, 0.92, 0.012); for (const s of [-1, 1]) { P.r('woodDark', s * 0.5, 0.37, 0, 0.22, 0.66, 0.5, 0.015); P('box', 'metal', s * 0.5, 0.02, 0, 0.3, 0.04, 0.6); } }
@@ -321,10 +357,9 @@ ITEMS.bed.hi = (o: any, S: string, P: any) => {
   }
 };
 ITEMS.plant.hi = (o: any, S: string, P: any) => {
-  const h = S === 'luxury' ? 1.0 : 0.85, seed = o.seed || 7;
-  P.model('pot', null, 0, 0, 0, 0, [1.05, 1, 1.05]);
-  for (let i = 0; i < 3; i++) { const a = i * 2.1 + seed; P('cyl6', 'woodDark', Math.sin(a) * 0.03, 0.36 + h * 0.35, Math.cos(a) * 0.03, 0.018, h * 0.7, 0.018, Math.cos(a) * 0.08, 0, -Math.sin(a) * 0.08); }
-  foliage(P, 0, 0.42, 0, 26, h, 0.9, 0.16, 0.3, seed);
+  const seed = o.seed || 7, tall = seed % 2 === 0;
+  if (P.model(tall ? 'potted_plant_01' : 'potted_plant_02', null, tall ? 0.03 : 0.04, 0, tall ? 0.03 : 0.06, seed * 1.3, tall ? 0.95 : 1.05)) return;
+  ITEMS.plant.parts(o, S, P);
 };
 ITEMS.wc.hi = (o: any, S: string, P: any) => P.model('wc', null, 0, 0, 0, 0);
 ITEMS.basin.hi = (o: any, S: string, P: any) => {

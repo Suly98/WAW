@@ -12,9 +12,9 @@ export interface StyleDef { name: string; nameAr: string; mats: Record<string, M
 
 /** Materials that do not change with the interior style (structure, facade, site). */
 export const FIXED: Record<string, MatDef> = {
-  wallExt: { c: '#eee3da', r: 0.82, tex: 'plaster', rep: [2, 2], nrm: 0.4, env: 'out' }, accent: { c: '#6b5850', r: 0.6, env: 'out' },
+  wallExt: { c: '#ece4d9', r: 0.86, tex: 'stucco', rep: [0.5, 0.5], nrm: 0.5, env: 'out' }, accent: { c: '#6b5850', r: 0.6, env: 'out' },
   slab: { c: '#ece8e2', r: 0.88, env: 'out' }, frame: { c: '#2f3236', r: 0.38, m: 0.6 },
-  glass: { c: '#b4c6cf', r: 0.02, m: 0.0, glass: true, o: 0.18, env: 'out' }, railGlass: { c: '#b9cfd6', r: 0.03, glass: true, o: 0.22, env: 'out' },
+  glass: { c: '#7d97a6', r: 0.02, m: 0.35, glass: true, o: 0.34, env: 'out' }, railGlass: { c: '#b9cfd6', r: 0.03, glass: true, o: 0.22, env: 'out' },
   rail: { c: '#3a3d40', r: 0.32, m: 0.75, env: 'out' }, corridor: { c: '#ffffff', r: 0.5, tex: 'stone' }, stair: { c: '#d9d4cb', r: 0.55, tex: 'concrete', rep: [0.5, 0.5] },
   deck: { c: '#ffffff', r: 0.75, tex: 'deck', env: 'out' }, shopFloor: { c: '#ffffff', r: 0.45, tex: 'concrete' }, lobbyFloor: { c: '#ffffff', r: 0.12, tex: 'marble', clear: 0.6 },
   steel: { c: '#b9bdc1', r: 0.25, m: 0.9 }, led: { c: '#fff1d6', r: 1, e: '#ffe6b8', ei: 1.6, env: 'out' },
@@ -58,7 +58,7 @@ export const STYLES: Record<StyleKey, StyleDef> = {
     name: 'Scandinavian', nameAr: 'إسكندنافي',
     light: { lamp: '#ffd8aa', lampI: 5.5, exposure: 1.0 },
     mats: common({
-      wallInt: { c: '#f4f1eb', r: 0.92, tex: 'plaster', rep: [1, 1], nrm: 0.25 }, ceiling: { c: '#f8f6f2', r: 0.95 },
+      wallInt: { c: '#f6f3ee', r: 0.92, tex: 'plaster', rep: [0.6, 0.6], nrm: 0.12 }, ceiling: { c: '#f8f6f2', r: 0.95 },
       floorWood: { c: '#ffffff', r: 0.5, tex: 'oak' }, floorTile: { c: '#ffffff', r: 0.35, tex: 'tile' },
       door: wood('#e3cca8', 0.55), doorFrame: { c: '#f0ebe2', r: 0.6 }, entryDoor: wood('#b99b72', 0.5),
       fabric: cloth('#d8d2c6'), fabric2: cloth('#8fa58a'), fabric3: cloth('#d3a35a'),
@@ -76,7 +76,7 @@ export const STYLES: Record<StyleKey, StyleDef> = {
     name: 'Modern Luxury', nameAr: 'فخامة عصرية',
     light: { lamp: '#ffcf9a', lampI: 6.5, exposure: 0.97 },
     mats: common({
-      wallInt: { c: '#e6dfd4', r: 0.85, tex: 'plaster', rep: [1, 1], nrm: 0.3 }, ceiling: { c: '#f2ede5', r: 0.95 },
+      wallInt: { c: '#e9e2d8', r: 0.85, tex: 'plaster', rep: [0.6, 0.6], nrm: 0.12 }, ceiling: { c: '#f2ede5', r: 0.95 },
       floorWood: { c: '#ffffff', r: 0.35, tex: 'walnut', clear: 0.35 }, floorTile: { c: '#ffffff', r: 0.12, tex: 'marble', clear: 0.6 },
       door: wood('#5a3f2c', 0.4), doorFrame: { c: '#3a2a20', r: 0.45 }, entryDoor: wood('#3a2a1f', 0.38),
       fabric: cloth('#2f4c3c', 'velvet', 0.6), fabric2: cloth('#b6a184', 'velvet', 0.7), fabric3: cloth('#7a2f3a', 'velvet', 0.6),
@@ -94,7 +94,7 @@ export const STYLES: Record<StyleKey, StyleDef> = {
     name: 'Family Friendly', nameAr: 'عائلي',
     light: { lamp: '#ffdcb0', lampI: 5.5, exposure: 1.05 },
     mats: common({
-      wallInt: { c: '#fffaf1', r: 0.92, tex: 'plaster', rep: [1, 1], nrm: 0.25 }, ceiling: { c: '#ffffff', r: 0.95 },
+      wallInt: { c: '#fffaf1', r: 0.92, tex: 'plaster', rep: [0.6, 0.6], nrm: 0.12 }, ceiling: { c: '#ffffff', r: 0.95 },
       floorWood: { c: '#ffffff', r: 0.5, tex: 'maple' }, floorTile: { c: '#ffffff', r: 0.35, tex: 'tileblue' },
       door: { c: '#ffffff', r: 0.45 }, doorFrame: { c: '#ffffff', r: 0.55 }, entryDoor: { c: '#3d8fb8', r: 0.45 },
       fabric: cloth('#5aa3d2'), fabric2: cloth('#f2b544'), fabric3: cloth('#ef7b62'),
@@ -120,14 +120,17 @@ export const SHARED = {
   uIsoRect: { value: new THREE.Vector4(0, 0, 0, 0) },
   uIsoLevel: { value: -1 },
   uIsoAmount: { value: 0 },
-  uHideLod: { value: -1 }      // level whose light furniture is replaced by the detailed set
+  uHideLod: { value: -1 },     // level whose light furniture is replaced by the detailed set
+  uLevelY: { value: new Array(MAX_LEVELS).fill(0) }, uLevelH: { value: new Array(MAX_LEVELS).fill(2.75) }   // floor height and clear height per level (wall shading)
 };
 export const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6);
 
 const NO_SECTION = new Set(['floorWood', 'floorTile', 'corridor', 'deck', 'shopFloor', 'lobbyFloor', 'ceiling', 'grass', 'asphalt', 'pavement', 'leaf', 'leaf2', 'palm', 'treeLeaf', 'treeLeaf2', 'led', 'shopLight', 'downlight', 'sign', 'shade', 'roadMark']);
 
+const WALL_AO = new Set(['wallInt']);
 function patch(key: string, m: THREE.Material, site = false) {
   const section = !site && !NO_SECTION.has(key) && !m.transparent && m.side !== THREE.DoubleSide;
+  const wallAO = WALL_AO.has(key);   // soft darkening where walls meet floor and ceiling (stands in for bounced-light falloff)
   if (section) m.side = THREE.DoubleSide;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, SHARED);
@@ -143,15 +146,16 @@ mvPosition = viewMatrix * wPos;
 gl_Position = projectionMatrix * mvPosition;
 if (aLod > 0.5 && abs(aLevel - uHideLod) < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec4 uIsoRect;\nuniform float uIsoLevel;\nuniform float uIsoAmount;\nvarying vec3 vBasePos;\nvarying float vLevel;')
+      .replace('#include <common>', `#include <common>\nuniform vec4 uIsoRect;\nuniform float uIsoLevel;\nuniform float uIsoAmount;\nuniform float uLevelY[${MAX_LEVELS}];\nuniform float uLevelH[${MAX_LEVELS}];\nvarying vec3 vBasePos;\nvarying float vLevel;`)
       .replace('#include <clipping_planes_fragment>', section ? '#include <clipping_planes_fragment>\n\tif (!gl_FrontFacing) { gl_FragColor = vec4(0.63, 0.605, 0.57, 1.0); return; }' : '#include <clipping_planes_fragment>')
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+${wallAO ? 'int li = int(vLevel + 0.5); float hh = vBasePos.y - uLevelY[li]; float ao = 1.0 - 0.2 * exp(-max(hh, 0.0) * 4.5) - 0.16 * exp(-max(uLevelH[li] - hh, 0.0) * 5.5); gl_FragColor.rgb *= ao;' : ''}
 if (uIsoAmount > 0.0) {
   bool inside = abs(vLevel - uIsoLevel) < 0.5 && vBasePos.x > uIsoRect.x && vBasePos.x < uIsoRect.z && vBasePos.z > uIsoRect.y && vBasePos.z < uIsoRect.w;
   if (!inside) { float g = dot(gl_FragColor.rgb, vec3(0.3, 0.59, 0.11)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(g) * 0.42, uIsoAmount); }
 }`);
   };
-  m.customProgramCacheKey = () => (section ? 'tower-s' : 'tower');
+  m.customProgramCacheKey = () => (section ? 'tower-s' : 'tower') + (wallAO ? '-w' : '');
 }
 
 /* ---------------- textures ---------------- */
@@ -208,6 +212,13 @@ export class MaterialLibrary {
     if ((m as any).isMeshPhysicalMaterial) (m as THREE.MeshPhysicalMaterial).clearcoat = d.clear ?? 0;
     if (d.e) { m.emissive.set(d.e); m.emissiveIntensity = d.ei ?? 0; }
     if (m.map !== prevMap || m.alphaTest !== prevAlpha) m.needsUpdate = true;
+  }
+  /** Registers a material that arrives with a model (own textures): same section cut, isolation and floor-separation behaviour. */
+  adopt(key: string, m: THREE.Material, env: 'in' | 'out' = 'in') {
+    if (this.mats[key]) return;
+    m.clippingPlanes = [cutPlane];
+    patch(key, m, false);
+    this.envSide[key] = env; (this.mats as any)[key] = m;
   }
   applyStyle(style: StyleKey) {
     this.style = style;

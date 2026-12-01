@@ -25,7 +25,7 @@ const TEX = {
   oak: ['laminate_floor_02', { gain: 1.12 }], walnut: ['herringbone_parquet', { gain: 0.8, sat: 0.85 }], maple: ['oak_wood_planks', { gain: 1.15, sat: 0.8 }],
   deck: ['wood_floor', { gain: 1.05 }], marble: ['marble_01', { gain: 1.12, sat: 0.7 }], tile: ['interior_tiles', { gain: 1.1, sat: 0.6 }],
   tileblue: ['long_white_tiles', {}], stone: ['large_floor_tiles_02', { gain: 1.45, sat: 0.5 }], concrete: ['brushed_concrete', { grey: 0.78 }],
-  plaster: ['painted_plaster_wall', { grey: 0.9 }], stucco: ['white_stucco_02', { grey: 0.9 }], paving: ['concrete_pavers', { gain: 1.25, sat: 0.6 }],
+  plaster: ['painted_plaster_wall', { grey: 0.93, contrast: 0.3 }], stucco: ['white_stucco_02', { grey: 0.92, contrast: 0.45 }], paving: ['concrete_pavers', { gain: 1.25, sat: 0.6 }],
   asphalt: ['clean_asphalt', { gain: 1.1 }], grass: ['leafy_grass', { gain: 1.0 }], sand: ['sand_01', { gain: 1.2, sat: 0.55 }], gravel: ['gravel_floor', { gain: 1.0, sat: 0.8 }],
   grain: ['white_oak_veneer', { grey: 0.86 }], linen: ['rough_linen', { grey: 0.9 }], velvet: ['velour_velvet', { grey: 0.88 }],
   cladding: ['exterior_wall_cladding', { grey: 0.85 }], sandstone: ['white_sandstone_bricks_03', { gain: 1.1, sat: 0.7 }]
@@ -37,7 +37,8 @@ async function textures() {
     let a = sharp(d);
     if (o.grey) {   // neutral, light map that the material colour tints
       const { channels } = await sharp(d).greyscale().stats(); const mean = channels[0].mean / 255;
-      a = a.greyscale().linear(o.grey / mean, 0).toColourspace('srgb');
+      const k = o.contrast ?? 1, g = o.grey / mean;   // contrast < 1 flattens blotches so large walls stay calm
+      a = a.greyscale().linear(g * k, 255 * o.grey * (1 - k)).toColourspace('srgb');
     } else a = a.modulate({ brightness: o.gain || 1, saturation: o.sat ?? 1 });
     await a.webp({ quality: 84 }).toFile(`${OUT}/textures/${name}_a.webp`);
     await sharp(n).webp({ quality: 90 }).toFile(`${OUT}/textures/${name}_n.webp`);

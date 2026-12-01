@@ -10,7 +10,7 @@ import { SHARED, cutPlane } from '@/engine/materials/library';
 /** Real HDRI sky backdrop, sun matched to the sky's measured sun position, fog, baked shadows, evening lamp pool. */
 const sunDir = (t: 'day' | 'sunset' | 'night') => { const k = (SKY as any)[t], az = (k.azimuth * Math.PI) / 180, el = (Math.max(k.elevation, t === 'night' ? 38 : 5) * Math.PI) / 180; return new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); };
 const PRESET = {
-  day: { sun: sunDir('day'), sunColor: '#fff0dc', sunI: 3.4, hemiSky: '#cfe0fb', hemiGround: '#cdbfa6', hemiI: 0.42, fog: '#c7d6e8', bg: 1, exposure: 1.0 },
+  day: { sun: sunDir('day'), sunColor: '#fff0dc', sunI: 2.9, hemiSky: '#d6e3f8', hemiGround: '#e2d8c8', hemiI: 0.5, fog: '#c7d6e8', bg: 1, exposure: 1.0 },
   sunset: { sun: sunDir('sunset'), sunColor: '#ffab66', sunI: 2.6, hemiSky: '#a9b9d6', hemiGround: '#7a6654', hemiI: 0.4, fog: '#cfc0b4', bg: 1, exposure: 0.95 },
   night: { sun: sunDir('night'), sunColor: '#9fb4dd', sunI: 0.14, hemiSky: '#2c3a5a', hemiGround: '#141312', hemiI: 0.22, fog: '#15161b', bg: 0.16, exposure: 1.0 }
 } as const;

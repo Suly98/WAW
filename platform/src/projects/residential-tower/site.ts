@@ -48,14 +48,14 @@ export function site(ctx: EngineContext, mats?: MaterialLibrary) {
         const wx = pos.getX(i), wz = pos.getZ(i), x = wx + ctx.W / 2, z = wz + ctx.D / 2;
         pos.setY(i, height(x, z) - (hole && Math.max(Math.abs(wx), Math.abs(wz)) < hole ? 1.5 : 0));
         uv.setXY(i, wx / tile, -wz / tile);
-        const t = 0.86 + n3(x / 38, z / 38) * 0.2 + n2(x / 9, z / 9) * 0.06, warm = n1(x / 260, z / 260);
+        const t = 0.8 + n3(x / 38, z / 38) * 0.26 + n2(x / 9, z / 9) * 0.1, warm = n1(x / 260, z / 260);
         col[i * 3] = t * (1.0 + warm * 0.05); col[i * 3 + 1] = t * (0.97 + warm * 0.02); col[i * 3 + 2] = t * (0.93 - warm * 0.05);
       }
       g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
       const m = new THREE.Mesh(g, M.sand); m.receiveShadow = true; ctx.site.add(m);
     };
-    build(1500, 250, 7);            // 6 m cells: town and dunes
-    build(9000, 150, 7, 700);       // far field, sunk under the detailed patch
+    build(1500, 250, 12);            // 6 m cells: town and dunes
+    build(9000, 150, 12, 700);       // far field, sunk under the detailed patch
   }
 
   /* ---------- mountains on the horizon (Hajar range) ---------- */
@@ -231,7 +231,7 @@ export function site(ctx: EngineContext, mats?: MaterialLibrary) {
       if (Math.hypot((x0 + x1) / 2 - 118, (z0 + z1) / 2 + 128) < 34) continue;     // the mosque
       const d = Math.hypot((x0 + x1) / 2 - 10, (z0 + z1) / 2 - 11);
       if (rr() < 0.2 + smooth(120, 330, d) * 0.45) continue;                     // empty sandy plots, more towards the edge
-      compound(x0, x1, z0, z1, 7000 + i * 131 + j * 17 + a * 5 + b, d < 230);
+      compound(x0, x1, z0, z1, 7000 + i * 131 + j * 17 + a * 5 + b, d < 420);
     }
   }
 
