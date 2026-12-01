@@ -1,13 +1,13 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useStore } from '@/state/store';
-import { flatName, levelLabel, money, num, roomName, t, viewName } from '@/i18n';
-import { tower } from '@/projects/residential-tower';
-import TOURS from '@/config/tours.json';
-import { whatsappLink } from './UnitDrawer';
+import { flatName, levelLabel, money, num, t, viewName } from '@/i18n';
+import { CURRENCY, LEVELS, ROOF_LEVEL, TYPES, typeAt, unitId, type Slot } from '@/config/showcase';
+import { whatsappLink } from './links';
 import type { Unit } from '@/engine/types';
 
-const ROOF = tower.levels.length - 1;
+const ROOF = ROOF_LEVEL;
+const tower = { currency: CURRENCY, unitTypes: Object.values(TYPES) };
 function Sheet({ title, children, wide, testid }: { title: string; children: React.ReactNode; wide?: boolean; testid?: string }) {
   const lang = useStore(s => s.lang), set = useStore(s => s.set);
   return (
@@ -19,7 +19,8 @@ function Sheet({ title, children, wide, testid }: { title: string; children: Rea
     </div>
   );
 }
-const openUnit = (u: Unit) => useStore.getState().set({ panel: null, mode: 'explore', focus: u.level, selected: u.id });
+/** the booking table leads straight to a reservation request */
+const openUnit = (u: Unit) => useStore.getState().set({ panel: 'booking', bookingUnit: u.id });
 
 /* ---------------- availability ---------------- */
 export function Availability() {
@@ -117,33 +118,32 @@ export function Booking() {
           <label>{t(lang, 'preferred')}<select value={f.contact} onChange={e => setF({ ...f, contact: e.target.value })}><option value="whatsapp">{t(lang, 'whatsapp')}</option><option value="call">{t(lang, 'call')}</option><option value="email">{t(lang, 'email')}</option></select></label>
           <label>{t(lang, 'message')}<textarea value={f.message} onChange={e => setF({ ...f, message: e.target.value })} rows={3} name="message" /></label>
           {err && <p className="err" role="alert">{err}</p>}
-          <div className="actions"><button className="gold" type="submit" disabled={state === 'sending'} data-testid="send">{t(lang, 'send')}</button><a className="btn wa" href={whatsappLink(lang, u)} target="_blank" rel="noopener noreferrer">{t(lang, 'whatsapp')}</a></div>
+          <div className="actions"><button className="gold" type="submit" disabled={state === 'sending'} data-testid="send">{t(lang, 'send')}</button><a className="btn wa" href={whatsappLink(lang, u ? u.id : undefined)} target="_blank" rel="noopener noreferrer">{t(lang, 'whatsapp')}</a></div>
         </form>
       )}
     </Sheet>
   );
 }
 
-/* ---------------- residence walkthrough: film + room stills + key facts ---------------- */
-export function Tour() {
-  const lang = useStore(s => s.lang), units = useStore(s => s.units), selected = useStore(s => s.selected), set = useStore(s => s.set);
-  const u = units.find(x => x.id === selected);
-  const tour = u ? (TOURS as Record<string, { video: string; poster: string; rooms: { key: string; src: string }[] }>)[u.type] : null;
-  const [still, setStill] = useState<string | null>(null);
-  if (!u) return null;
-  const type = tower.unitTypes.find(x => x.code === u.type)!;
-  const facts = [`${num(lang, u.area, 1)} ${t(lang, 'sqm')}`, `${num(lang, u.bedrooms)} ${t(lang, 'bedroom')}${type.maid ? ` + ${t(lang, 'maid')}` : ''}`, `${num(lang, u.bathrooms)} ${t(lang, 'bathrooms')}`, `${num(lang, type.balconies)} ${t(lang, 'balconies')}`, `${t(lang, 'view')}: ${viewName(lang, u.view)}`];
+/* ---------------- show residences: the 24 on the building film, for touch screens and quick access ---------------- */
+export function Residences() {
+  const lang = useStore(s => s.lang), units = useStore(s => s.units), set = useStore(s => s.set);
+  const open = (key: string) => set({ panel: null, selected: key });
   return (
-    <Sheet title={`${flatName(lang, u.flat)} · ${levelLabel(lang, u.level, ROOF)}`} wide testid="tour">
-      {tour ? (still ? <img className="film" src={still} alt="" onClick={() => setStill(null)} /> : <video className="film" key={tour.video} src={tour.video} poster={tour.poster} controls autoPlay playsInline preload="metadata" data-testid="tour-video" />) : <p className="empty">{t(lang, 'noFilm')}</p>}
-      {tour && <div className="chips" aria-label={t(lang, 'rooms')}>
-        <button className={!still ? 'on' : ''} onClick={() => setStill(null)}>▶ {t(lang, 'walkthroughTitle')}</button>
-        {tour.rooms.map(r => <button key={r.key} className={still === r.src ? 'on' : ''} onClick={() => setStill(r.src)}>{roomName(lang, r.key)}</button>)}
-      </div>}
-      <div className="tour-foot">
-        <ul className="facts-line">{facts.map(f => <li key={f}>{f}</li>)}</ul>
-        <div className="tour-price"><span className={`status s-${u.status}`}>{t(lang, u.status)}</span><strong>{u.status === 'sold' ? '—' : money(lang, u.price, tower.currency)}</strong></div>
-        {u.status !== 'sold' && <button className="gold" onClick={() => set({ panel: 'booking', bookingUnit: u.id })}>{t(lang, 'reserve')}</button>}
+    <Sheet title={t(lang, 'residences')} wide testid="residences">
+      <div className="resgrid">
+        <button className="rescard" onClick={() => open('roof')} data-testid="res-roof"><small>{t(lang, 'roof')}</small><b>{t(lang, 'roofGarden')}</b><span>{t(lang, 'roofDesc')}</span></button>
+        <button className="rescard" onClick={() => open('amenity')} data-testid="res-amenity"><small>{levelLabel(lang, 1, ROOF)}</small><b>{t(lang, 'amenityTitle')}</b><span>{t(lang, 'amenityDesc')}</span></button>
+        {LEVELS.flatMap(level => (['R1', 'R2', 'L'] as Slot[]).map(slot => {
+          const type = typeAt(level, slot), tp = TYPES[type], u = units.find(x => x.id === unitId(level, type));
+          return (
+            <button key={level + slot} className="rescard" onClick={() => open(`${level}-${slot}`)} data-testid={`res-${level}-${slot}`}>
+              <small>{levelLabel(lang, level, ROOF)}</small><b>{flatName(lang, tp.flat)}</b>
+              <span>{num(lang, tp.bedrooms)} {t(lang, 'bedroom')} · {num(lang, tp.area, 1)} {t(lang, 'sqm')}</span>
+              {u && <em className={`s-${u.status}`}>{u.status === 'sold' ? t(lang, 'sold') : money(lang, u.price, CURRENCY)}</em>}
+            </button>
+          );
+        }))}
       </div>
     </Sheet>
   );
@@ -155,6 +155,6 @@ export function Panels() {
   if (panel === 'favorites') return <Favorites />;
   if (panel === 'compare') return <Compare />;
   if (panel === 'booking') return <Booking />;
-  if (panel === 'tour') return <Tour />;
+  if (panel === 'residences') return <Residences />;
   return null;
 }

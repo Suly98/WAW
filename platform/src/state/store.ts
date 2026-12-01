@@ -6,7 +6,7 @@ import type { TimeOfDay, ViewMode } from '@/lib/runtime';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export type Lang = 'en' | 'ar';
-export type Panel = null | 'availability' | 'compare' | 'favorites' | 'booking' | 'settings' | 'tour' | 'calculator';
+export type Panel = null | 'availability' | 'compare' | 'favorites' | 'booking' | 'settings' | 'tour' | 'residences' | 'calculator';
 
 interface TourState { kind: 'building' | 'unit'; unitId?: string; playing: boolean; speed: number; seg: number; segCount: number; progress: number; restartToken: number; skipToken: number }
 interface State {

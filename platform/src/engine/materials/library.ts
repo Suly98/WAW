@@ -154,7 +154,8 @@ if ((aLod > 0.5 && abs(aLevel - uHideLod) < 0.5) || (uSolo > -0.5 && abs(aLevel 
 ${wallAO ? 'int li = int(vLevel + 0.5); float hh = vBasePos.y - uLevelY[li]; float ao = 1.0 - 0.2 * exp(-max(hh, 0.0) * 4.5) - 0.16 * exp(-max(uLevelH[li] - hh, 0.0) * 5.5); gl_FragColor.rgb *= ao;' : ''}
 if (uIsoAmount > 0.0) {
   bool inside = abs(vLevel - uIsoLevel) < 0.5 && vBasePos.x > uIsoRect.x && vBasePos.x < uIsoRect.z && vBasePos.z > uIsoRect.y && vBasePos.z < uIsoRect.w;
-  if (!inside) { float g = dot(gl_FragColor.rgb, vec3(0.3, 0.59, 0.11)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(g) * 0.42, uIsoAmount); }
+  if (!inside) { if (uIsoAmount > 1.5) discard;   // amount 2 = show the residence alone (used to render marketing references)
+    float g = dot(gl_FragColor.rgb, vec3(0.3, 0.59, 0.11)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(g) * 0.42, uIsoAmount); }
 }`);
   };
   m.customProgramCacheKey = () => (section ? 'tower-s' : 'tower') + (wallAO ? '-w' : '');

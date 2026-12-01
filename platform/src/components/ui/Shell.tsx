@@ -1,39 +1,50 @@
 'use client';
-import dynamic from 'next/dynamic';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { hydrateStore, persist, useStore } from '@/state/store';
-import { TopNav, Home, FloorRail, FloorHeader, Loader, Toast, FpsBadge } from './Hud';
-import { UnitDrawer } from './UnitDrawer';
+import { num, t } from '@/i18n';
+import { Showcase } from './Showcase';
 import { Panels } from './Panels';
-import { getRuntime } from '@/lib/runtime';
-import { bus } from '@/lib/bus';
+import type { Unit } from '@/engine/types';
 
-const Experience = dynamic(() => import('@/components/scene/Experience'), { ssr: false });
+function Nav() {
+  const lang = useStore(s => s.lang), favorites = useStore(s => s.favorites), compare = useStore(s => s.compare), set = useStore(s => s.set);
+  const [menu, setMenu] = useState(false);
+  const go = (p: any) => { set({ panel: p }); setMenu(false); };
+  return (
+    <header className="nav">
+      <button className="brand" onClick={() => { set({ panel: null }); (window as any).__showcase?.home(); }} data-testid="brand"><span className="mark">◆</span><span>{t(lang, 'brand')}</span></button>
+      <nav className={menu ? 'open' : ''}>
+        <button onClick={() => go('residences')} data-testid="nav-residences">{t(lang, 'residences')}</button>
+        <button onClick={() => go('availability')} data-testid="nav-availability">{t(lang, 'availability')}</button>
+        <button onClick={() => go('favorites')} data-testid="nav-fav">{t(lang, 'favorites')}{favorites.length ? <i>{num(lang, favorites.length)}</i> : null}</button>
+        <button onClick={() => go('compare')} data-testid="nav-compare">{t(lang, 'compare')}{compare.length ? <i>{num(lang, compare.length)}</i> : null}</button>
+        <button className="gold" onClick={() => go('booking')} data-testid="nav-contact">{t(lang, 'contact')}</button>
+      </nav>
+      <button className="lang" onClick={() => set({ lang: lang === 'en' ? 'ar' : 'en' })} data-testid="lang">{lang === 'en' ? 'العربية' : 'English'}</button>
+      <button className="burger" aria-label={t(lang, 'menu')} onClick={() => setMenu(!menu)}>☰</button>
+    </header>
+  );
+}
+function Toast() {
+  const toast = useStore(s => s.toast), set = useStore(s => s.set);
+  useEffect(() => { if (toast) { const id = setTimeout(() => set({ toast: null }), 2600); return () => clearTimeout(id); } }, [toast]);
+  return toast ? <div className="toast" role="status">{toast}</div> : null;
+}
 
+/** Public site: everything the visitor sees is film and stills; no 3D engine is loaded. */
 export default function Shell() {
-  const lang = useStore(s => s.lang), focus = useStore(s => s.focus);
+  const lang = useStore(s => s.lang);
   useEffect(() => {
-    hydrateStore();
-    const q = new URLSearchParams(location.search), ql = q.get('quality'), fl = q.get('floor');
-    if (ql && ['low', 'medium', 'high', 'ultra'].includes(ql)) useStore.getState().set({ quality: ql as any });
-    if (fl) useStore.getState().set({ focus: +fl });
-    if (q.get('fps') === '1') useStore.getState().set({ showFps: true });
+    hydrateStore(); (window as any).__store = useStore;
+    fetch('/api/units', { cache: 'no-store' }).then(r => r.json()).then((d: { units: Unit[] }) => useStore.getState().set({ units: d.units, ready: true })).catch(() => {});
   }, []);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; persist('lang', lang); }, [lang]);
-  useEffect(() => { Object.assign(window as any, { __store: useStore, __rt: getRuntime, __bus: bus }); }, []);   // handles for automated tests
   return (
-    <main className={`app ${focus < 0 ? 'at-home' : 'at-floor'}`}>
-      <Experience />
-      <div id="fade" />
-      <Home />
-      <TopNav />
-      <FloorHeader />
-      <FloorRail />
-      <UnitDrawer />
+    <main className="app">
+      <Showcase />
+      <Nav />
       <Panels />
-      <FpsBadge />
       <Toast />
-      <Loader />
     </main>
   );
 }

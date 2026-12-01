@@ -134,5 +134,41 @@
     "src": "/media/tours/F-bathroom.jpg"
    }
   ]
+ },
+ "R": {
+  "video": "/media/tours/R.mp4",
+  "poster": "/media/tours/R-lounge.jpg",
+  "rooms": [
+   {
+    "key": "Roof lounge",
+    "src": "/media/tours/R-lounge.jpg"
+   },
+   {
+    "key": "Roof dining",
+    "src": "/media/tours/R-dining.jpg"
+   },
+   {
+    "key": "Roof garden",
+    "src": "/media/tours/R-garden.jpg"
+   }
+  ]
+ },
+ "L1": {
+  "video": "/media/tours/L1.mp4",
+  "poster": "/media/tours/L1-cardio.jpg",
+  "rooms": [
+   {
+    "key": "Cardio hall",
+    "src": "/media/tours/L1-cardio.jpg"
+   },
+   {
+    "key": "Strength hall",
+    "src": "/media/tours/L1-strength.jpg"
+   },
+   {
+    "key": "Prayer room",
+    "src": "/media/tours/L1-prayer.jpg"
+   }
+  ]
  }
 }

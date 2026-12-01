@@ -11,10 +11,17 @@ npm run build && npm run test:e2e
 
 ## How the site works
 
-1. **Home** — a looping film of the tower (`public/media/hero.mp4`). The floor list on the side shows availability and the starting price for each floor.
-2. **Floor** — choosing a floor opens it as a floating architectural model (only that floor is drawn). Ground floor: shops and lobby. Level 1: residents' gym and prayer rooms. Levels 2–9: six residences each (48 in total). Roof: shared terrace.
-3. **Residence** — selecting a residence shows its price, area, rooms, plan, instalment calculator, favourites, compare, WhatsApp and reservation.
-4. **Walkthrough** — a film of the furnished residence plus a still of each room (`public/media/tours/`).
+Everything the visitor sees is film and stills; no 3D engine is loaded on the public page.
+
+1. **Home** — a locked-off looping film of the tower (`public/media/hero.mp4`). Moving over the facade pauses the film and outlines a residence: each floor from 2 to 9 has two zones on the right-hand face and one on the left. Even floors show Flats 01–03, odd floors Flats 04–06 (24 show residences). The roof garden and the gym/prayer floor have zones too.
+2. **Dive** — choosing a zone pushes the picture into that residence and hands over to a dive film (`public/media/dive/<TYPE>.mp4`) that ends on the furnished cutaway model (`public/media/cut/<TYPE>.jpg`).
+3. **Model** — the cutaway with facts, price, reserve, save, compare and WhatsApp. The walkthrough starts by itself after a few seconds.
+4. **Walkthrough** — the room-by-room film and a still of each room (`public/media/tours/`).
+5. **Booking table** — "Availability" lists all 48 residences with status and price and leads to the reservation form.
+
+Zones and the floor-to-type mapping live in `src/config/showcase.ts`, measured on the hero image. On touch screens the first tap shows the card and "Enter" starts the dive; the Residences list offers the same 24 without hovering.
+
+`/model` is an internal page with the live 3D floor model. It is only used to render the reference frames that the films and stills are generated from.
 
 ## Layout
 
@@ -34,7 +41,8 @@ The films and stills are generated from the project's own 3D model, so they matc
 
 1. `npx tsx scripts/tour-cameras.ts` picks a camera position in each main room of every residence type.
 2. Those views are rendered from the model and finished as photoreal stills (Higgsfield). The stills go in `media-src/<TYPE>/<room>.png`; optional motion clips go beside them as `<room>.mp4`.
-3. `node scripts/build-tours.mjs` joins each type's rooms into one walkthrough film with cross-fades and writes `src/config/tours.json`. Type F mirrors type D.
+3. Dive films are generated between two frames: a crop of the facade (start) and the cutaway model (end). They go in `media-src/dive/<TYPE>.mp4`.
+4. `node scripts/build-tours.mjs` joins each type's rooms into one walkthrough film with cross-fades, encodes the dive films and writes `src/config/tours.json`. Type F's walkthrough mirrors type D.
 
 ## Sales data and CRM
 

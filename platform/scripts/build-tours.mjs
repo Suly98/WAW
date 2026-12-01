@@ -14,10 +14,10 @@ import path from 'path';
 import sharp from 'sharp';
 
 const SRC = path.resolve('media-src'), OUT = path.resolve('public/media/tours'), TMP = path.resolve('.cache/tours');
-const ORDER = ['living', 'kitchen', 'bedroom', 'bedroom2', 'bathroom'];
-const ROOM_KEY = { living: 'Living & dining', kitchen: 'Kitchen', bedroom: 'Bedroom', bedroom2: 'Bedroom 2', bathroom: 'Bathroom' };
+const ORDER = ['living', 'kitchen', 'bedroom', 'bedroom2', 'bathroom', 'lounge', 'dining', 'garden', 'cardio', 'strength', 'prayer'];
+const ROOM_KEY = { living: 'Living & dining', kitchen: 'Kitchen', bedroom: 'Bedroom', bedroom2: 'Bedroom 2', bathroom: 'Bathroom', lounge: 'Roof lounge', dining: 'Roof dining', garden: 'Roof garden', cardio: 'Cardio hall', strength: 'Strength hall', prayer: 'Prayer room' };
 const MIRROR = { F: 'D' };                       // Flat 06 is the mirror image of Flat 04
-const TYPES = ['A', 'B', 'C', 'D', 'E', 'F'];
+const TYPES = ['A', 'B', 'C', 'D', 'E', 'F', 'R', 'L1'];   // R = roof garden, L1 = gym and prayer floor
 const W = 1920, H = 1080, FPS = 30, STILL_S = 4.5, CLIP_S = 4.9, XF = 0.7;
 const ff = args => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...args], { stdio: 'inherit' });
 mkdirSync(OUT, { recursive: true }); rmSync(TMP, { recursive: true, force: true }); mkdirSync(TMP, { recursive: true });
@@ -48,4 +48,7 @@ for (const type of TYPES) {
   manifest[type] = { video: `/media/tours/${type}.mp4`, poster: `/media/tours/${type}-${rooms[0]}.jpg`, rooms: rooms.map(r => ({ key: ROOM_KEY[r], src: `/media/tours/${type}-${r}.jpg` })) };
   console.log('tour', type, rooms.join(' → '), `${t.toFixed(1)} s`);
 }
+// dive transitions: facade → furnished model (one per type, plus the roof)
+const DIVE = path.join(SRC, 'dive'), DOUT = path.resolve('public/media/dive'); mkdirSync(DOUT, { recursive: true });
+for (const t of TYPES) { const f = path.join(DIVE, t + '.mp4'); if (!existsSync(f)) continue; ff(['-i', f, '-vf', 'scale=1280:720,format=yuv420p', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-movflags', '+faststart', path.join(DOUT, t + '.mp4')]); console.log('dive', t); }
 writeFileSync('src/config/tours.json', JSON.stringify(manifest, null, 1) + '\n');

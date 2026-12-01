@@ -3,7 +3,7 @@ import type { Lang } from '@/state/store';
 const en = {
   brand: 'Kuthban 1', tagline: 'Residences · Muscat',
   heroTitle: 'Kuthban 1', heroSub: 'Forty-eight residences above boutique shops, with a private gym, prayer rooms and a roof terrace.',
-  explore: 'Explore residences', film: 'Watch the film', tourBuilding: 'Building tour', availability: 'Availability', favorites: 'Favourites', compare: 'Compare', contact: 'Enquire',
+  explore: 'View residences', film: 'Watch the film', tourBuilding: 'Building tour', availability: 'Availability', favorites: 'Favourites', compare: 'Compare', contact: 'Enquire',
   settings: 'Display', skipIntro: 'Skip intro', whole: 'Whole building', roof: 'Roof terrace', ground: 'Ground floor', level: 'Level',
   available: 'Available', reserved: 'Reserved', sold: 'Sold', from: 'From', bedrooms: 'Bedrooms', bedroom: 'bedroom', bathrooms: 'Bathrooms', area: 'Area', view: 'View', price: 'Price', type: 'Type', floor: 'Floor', status: 'Status',
   tourApartment: 'Tour this residence', walkInside: 'Walk inside', reserve: 'Request reservation', whatsapp: 'WhatsApp', addFav: 'Save', removeFav: 'Saved', addCompare: 'Compare', inCompare: 'Comparing',
@@ -15,8 +15,10 @@ const en = {
   plan: 'Floor plan', maid: 'Maid room', balconies: 'Balconies', sampleNote: 'Prices and availability shown are sample data until the sales system is connected.',
   walkHint: 'Use the arrows or WASD to walk · drag to look', walkHintTouch: 'Use the joystick to walk · drag to look', loading: 'Preparing the residence', compareEmpty: 'Choose up to three residences to compare.', favEmpty: 'Save residences to see them here.',
   noFilm: 'The cinematic film will appear here once it is added.', north: 'N',
-  building: 'Building', shops: 'Shops', amenity: 'Gym · Prayer', groundDesc: 'Boutique shops and the residents’ lobby', roofDesc: 'Shared roof terrace', amenityDesc: 'Residents’ gym and prayer rooms',
+  building: 'Building', shops: 'Shops', amenity: 'Gym · Prayer', groundDesc: 'Boutique shops and the residents’ lobby', roofDesc: 'Residents’ roof garden', amenityDesc: 'Residents’ gym and prayer rooms',
   homeHint: 'Choose a floor to explore its residences', walkthrough: 'Watch the walkthrough', walkthroughTitle: 'Residence walkthrough', rooms: 'Rooms', highlights: 'Highlights',
+  amenityTitle: 'Gym & prayer rooms', amenityLong: 'A whole floor for residents: a fully equipped private gym with cardio, strength and studio halls, and calm prayer rooms with ablution.',
+  roofGarden: 'Roof garden', enter: 'Enter', homeHint2: 'Move over the building and choose a residence', roofLong: 'A private garden above the city for residents: shaded lounge, dining and outdoor kitchen, loungers and planting.',
   scene: 'Scene', of: 'of', exitWalk: 'Exit walk', residences: 'Residences', availableShort: 'available', sqm: 'm²', reset: 'Reset',
   hintBuilding: 'Drag to orbit · scroll to zoom · choose a floor', hintFloor: 'Select a residence for details', mapTitle: 'Plan', tourOf: 'Residence tour',
   menu: 'Menu', explodeHint: 'Floors separated', yearsShort: 'yrs', perMonth: '/ month', residence: 'Residence', bookingTitle: 'Reserve your residence', interest: 'I am interested in',
@@ -39,8 +41,10 @@ const ar: Dict = {
   plan: 'المخطط', maid: 'غرفة خادمة', balconies: 'الشرفات', sampleNote: 'الأسعار والتوفر المعروضة بيانات تجريبية إلى حين ربط نظام المبيعات.',
   walkHint: 'استخدم الأسهم أو WASD للمشي واسحب للنظر', walkHintTouch: 'استخدم عصا التحكم للمشي واسحب للنظر', loading: 'جارٍ تجهيز المشروع', compareEmpty: 'اختر حتى ثلاث وحدات للمقارنة.', favEmpty: 'احفظ الوحدات لتظهر هنا.',
   noFilm: 'سيظهر الفيلم السينمائي هنا بعد إضافته.', north: 'ش',
-  building: 'المبنى', shops: 'محلات', amenity: 'نادي · مصلى', groundDesc: 'محلات راقية وبهو السكان', roofDesc: 'سطح مشترك للسكان', amenityDesc: 'نادي رياضي ومصلى للسكان',
+  building: 'المبنى', shops: 'محلات', amenity: 'نادي · مصلى', groundDesc: 'محلات راقية وبهو السكان', roofDesc: 'حديقة سطح للسكان', amenityDesc: 'نادي رياضي ومصلى للسكان',
   homeHint: 'اختر طابقاً لاستكشاف شققه', walkthrough: 'شاهد جولة الشقة', walkthroughTitle: 'جولة داخل الشقة', rooms: 'الغرف', highlights: 'المميزات',
+  amenityTitle: 'النادي والمصلى', amenityLong: 'طابق كامل للسكان: نادٍ رياضي خاص مجهّز بقاعات للكارديو والقوة واليوغا، ومصلى هادئ مع مكان للوضوء.',
+  roofGarden: 'حديقة السطح', enter: 'ادخل', homeHint2: 'حرّك المؤشر على المبنى واختر شقة', roofLong: 'حديقة خاصة للسكان فوق المدينة: جلسة مظللة، طعام ومطبخ خارجي، كراسي استرخاء ومساحات خضراء.',
   scene: 'المشهد', of: 'من', exitWalk: 'إنهاء التجوّل', residences: 'الوحدات', availableShort: 'متاحة', sqm: 'م²', reset: 'إعادة',
   hintBuilding: 'اسحب للدوران · مرّر للتكبير · اختر طابقاً', hintFloor: 'اختر وحدة لعرض تفاصيلها', mapTitle: 'المخطط', tourOf: 'جولة الوحدة',
   menu: 'القائمة', explodeHint: 'الطوابق منفصلة', yearsShort: 'سنة', perMonth: '/ شهرياً', residence: 'الوحدة', bookingTitle: 'احجز وحدتك', interest: 'أرغب في الوحدة',
@@ -52,7 +56,7 @@ export const t = (lang: Lang, k: keyof Dict) => dicts[lang][k] ?? en[k];
 export type TKey = keyof Dict;
 
 const ROOM_AR: Record<string, string> = {
-  'Living & dining': 'المعيشة والطعام', Kitchen: 'المطبخ', Bedroom: 'غرفة النوم', 'Bedroom 1': 'غرفة النوم ١', 'Bedroom 2': 'غرفة النوم ٢', Bathroom: 'الحمام', 'Bathroom 1': 'الحمام ١', 'Bathroom 2': 'الحمام ٢',
+  'Living & dining': 'المعيشة والطعام', 'Roof lounge': 'جلسة السطح', 'Cardio hall': 'قاعة الكارديو', 'Strength hall': 'قاعة القوة', 'Prayer room': 'المصلى', 'Roof dining': 'طعام السطح', 'Roof garden': 'حديقة السطح', Kitchen: 'المطبخ', Bedroom: 'غرفة النوم', 'Bedroom 1': 'غرفة النوم ١', 'Bedroom 2': 'غرفة النوم ٢', Bathroom: 'الحمام', 'Bathroom 1': 'الحمام ١', 'Bathroom 2': 'الحمام ٢',
   'Guest WC': 'دورة مياه الضيوف', Toilet: 'دورة المياه', 'Maid room': 'غرفة الخادمة', Balcony: 'الشرفة', Hall: 'الممر', Entrance: 'المدخل', 'Entrance hall': 'ممر المدخل', 'Bedroom passage': 'ممر غرفة النوم',
   Corridor: 'الممر المشترك', 'Corridor & lifts': 'الممر والمصاعد', 'Entrance lobby': 'بهو المدخل', 'North stair': 'الدرج الشمالي', 'South stair': 'الدرج الجنوبي', 'Shared roof terrace': 'السطح المشترك',
   'Service passage': 'ممر الخدمات', 'Garbage room': 'غرفة النفايات', 'Male WC': 'دورة مياه الرجال', 'Female / accessible WC': 'دورة مياه النساء وذوي الإعاقة', Outside: 'خارج المبنى'
