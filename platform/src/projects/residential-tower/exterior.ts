@@ -56,13 +56,13 @@ function ground(ctx: EngineContext) {
 /* ---------- roof terrace ---------- */
 function roof(ctx: EngineContext, doors: DoorRecord[]) {
   const lv = ctx.ROOF, y = ctx.levels[lv].y, A = ctx.arch;
-  for (const [x0, x1, z0, z1] of [[0.25, 8.57, 0.25, 21.85], [11.09, 20.87, 0.25, 21.85], [8.57, 11.09, 4.85, 17.15]]) { ctx.addFloor('deck', x0, x1, z0, z1, y + 0.012, lv); ctx.rooms.push({ lv, flat: 'Roof', name: 'Shared roof terrace', x0, x1, z0, z1, fl: 'deck' }); }
-  const houseRooms = [{ flat: 'Core', name: 'Corridor', x0: 8.57, x1: 11.09, z0: 0.25, z1: 4.85, fl: null }, { flat: 'Core', name: 'Corridor', x0: 8.57, x1: 11.09, z0: 17.15, z1: 21.85, fl: null }] as any;
-  for (const w of [W(8.57, 8.77, 0.25, 4.85, 'w'), W(10.89, 11.09, 0.25, 4.85, 'e'), W(8.57, 11.09, 0.25, 0.45, 'n'), W(8.57, 11.09, 4.65, 4.85, 's', [[9.3, 10.2, 'd']]),
-    W(8.57, 8.77, 17.15, 21.85, 'w'), W(10.89, 11.09, 17.15, 21.85, 'e'), W(8.57, 11.09, 21.65, 21.85, 's'), W(8.57, 11.09, 17.15, 17.35, 'n', [[9.3, 10.2, 'd']])]) buildWall(ctx, w, lv, houseRooms, doors);
-  ctx.rooms.push({ lv, flat: 'Core', name: 'North stair', x0: 8.57, x1: 11.09, z0: 0.25, z1: 4.85, fl: null }, { lv, flat: 'Core', name: 'South stair', x0: 8.57, x1: 11.09, z0: 17.15, z1: 21.85, fl: null });
-  ctx.box(A, 'slab', 8.47, 11.19, y + 3.2, y + 3.45, 0.15, 4.95, lv); ctx.box(A, 'slab', 8.47, 11.19, y + 3.2, y + 3.45, 17.05, 21.95, lv);
+  for (const [x0, x1, z0, z1] of [[0.25, 8.57, 0.25, 21.85], [11.09, 20.87, 0.25, 21.85], [8.57, 11.09, 4.85, 21.85]]) { ctx.addFloor('deck', x0, x1, z0, z1, y + 0.012, lv); ctx.rooms.push({ lv, flat: 'Roof', name: 'Shared roof terrace', x0, x1, z0, z1, fl: 'deck' }); }
+  const houseRooms = [{ flat: 'Core', name: 'Corridor', x0: 8.57, x1: 11.09, z0: 0.25, z1: 4.85, fl: null }] as any;
+  for (const w of [W(8.57, 8.77, 0.25, 4.85, 'w'), W(10.89, 11.09, 0.25, 4.85, 'e'), W(8.57, 11.09, 0.25, 0.45, 'n'), W(8.57, 11.09, 4.65, 4.85, 's', [[9.3, 10.2, 'd']])]) buildWall(ctx, w, lv, houseRooms, doors);
+  ctx.rooms.push({ lv, flat: 'Core', name: 'North stair', x0: 8.57, x1: 11.09, z0: 0.25, z1: 4.85, fl: null });
+  ctx.box(A, 'slab', 8.47, 11.19, y + 3.2, y + 3.45, 0.15, 4.95, lv);
   ctx.box(A, 'wallExt', 6.41, 8.57, y, y + 3.6, 8.45, 12.8, lv); ctx.grid.mark(lv, 6.41, 8.57, 8.45, 12.8);
+  for (const [a, b, c2, d2] of [[0, ctx.W, 0, 0.25], [0, ctx.W, ctx.D - 0.25, ctx.D], [0, 0.25, 0.25, ctx.D - 0.25], [ctx.W - 0.25, ctx.W, 0.25, ctx.D - 0.25]]) { ctx.box(A, 'wallExt', a, b, y, y + 1.1, c2, d2, lv); ctx.box(A, 'accent', a - 0.03, b + 0.03, y + 1.1, y + 1.16, c2 - 0.03, d2 + 0.03, lv); }
   ctx.grid.mark(lv, -1, 21.5, -1, 0.3); ctx.grid.mark(lv, -1, 21.5, 21.8, 23); ctx.grid.mark(lv, -1, 0.3, -1, 23); ctx.grid.mark(lv, 20.82, 23, -1, 23);
   for (const [x, z] of [[1.0, 5.6], [1.0, 13.2], [20.2, 7.4], [20.2, 13.0], [6.0, 21.2], [13.0, 21.2]]) {
     ctx.prim(A, 'cyl', 'bollard', x, y + 0.42, z, 0.13, 0.84, 0.13, 0, 0, 0, lv); ctx.prim(A, 'cyl', 'downlight', x, y + 0.8, z, 0.12, 0.06, 0.12, 0, 0, 0, lv); ctx.prim(A, 'cyl', 'bollard', x, y + 0.86, z, 0.15, 0.03, 0.15, 0, 0, 0, lv);

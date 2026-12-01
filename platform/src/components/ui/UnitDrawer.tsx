@@ -55,8 +55,7 @@ export function UnitDrawer() {
       <div className="tabs"><button className={tab === 'plan' ? 'on' : ''} onClick={() => setTab('plan')}>{t(lang, 'plan')}</button><button className={tab === 'calc' ? 'on' : ''} onClick={() => setTab('calc')} data-testid="tab-calc">{t(lang, 'calculator')}</button></div>
       {tab === 'plan' ? <UnitPlan unit={u} /> : <Calculator price={u.price} />}
       <div className="actions">
-        <button className="primary" onClick={() => st.startTour('unit', u.id)} data-testid="unit-tour">{t(lang, 'tourApartment')}</button>
-        <button onClick={() => st.set({ mode: 'walk' })} data-testid="unit-walk">{t(lang, 'walkInside')}</button>
+        <button className="primary" onClick={() => st.set({ panel: 'tour' })} data-testid="unit-tour">▶ {t(lang, 'walkthrough')}</button>
       </div>
       <div className="actions sm">
         <button className={fav ? 'on' : ''} onClick={() => st.toggleFavorite(u.id)} data-testid="fav">{fav ? '♥ ' + t(lang, 'removeFav') : '♡ ' + t(lang, 'addFav')}</button>

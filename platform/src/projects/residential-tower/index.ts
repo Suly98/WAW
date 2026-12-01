@@ -1,6 +1,7 @@
 import type { LevelDef, ProjectDefinition, Unit, UnitStatus, UnitType } from '@/engine/types';
 import { TYPICAL, GF, ROOFPLAN, STAIRS, SLAB_RECTS, D, WIDTH } from './plan';
 import { BUILDING_TOUR, apartmentTour } from './tours';
+import { AMENITY } from './amenity';
 import { rng } from '@/engine/context';
 
 /** Approved heights: 9 ft (2.75 m) ceilings, 3.30 m floor-to-floor, 6.0 m shop podium. */
@@ -9,7 +10,7 @@ const l1 = H.gfFloor + H.gfHeight;
 const AR_DIGITS = (n: number) => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
 
 const levels: LevelDef[] = [{ id: 'G', name: 'Ground floor', nameAr: 'الطابق الأرضي', y: H.gfFloor, h: H.gfWall, kind: 'ground' }];
-for (let i = 1; i <= H.residentialLevels; i++) levels.push({ id: String(i), name: 'Level ' + i, nameAr: 'الطابق ' + AR_DIGITS(i), y: l1 + (i - 1) * H.floorToFloor, h: H.wallH, kind: 'typical' });
+for (let i = 1; i <= H.residentialLevels; i++) levels.push({ id: String(i), name: i === 1 ? 'Gym & prayer rooms' : 'Level ' + i, nameAr: i === 1 ? 'النادي والمصلى' : 'الطابق ' + AR_DIGITS(i), y: l1 + (i - 1) * H.floorToFloor, h: H.wallH, kind: 'typical' });
 levels.push({ id: 'R', name: 'Roof terrace', nameAr: 'السطح', y: l1 + H.residentialLevels * H.floorToFloor, h: 3.2, kind: 'roof' });
 
 /** Apartment types read from the drawings (areas as stated on the plans). */
@@ -29,8 +30,8 @@ const VIEWS: Record<string, string> = { 'Flat 01': 'south-east', 'Flat 02': 'eas
  */
 function sampleUnits(): Unit[] {
   const r = rng(2026), out: Unit[] = [];
-  for (let lv = 1; lv <= H.residentialLevels; lv++) for (const t of UNIT_TYPES) {
-    const n = +t.flat.slice(-2), id = `RT-${String(lv).padStart(2, '0')}${String(n).padStart(2, '0')}`;
+  for (let lv = 2; lv <= H.residentialLevels; lv++) for (const t of UNIT_TYPES) {
+    const n = +t.flat.slice(-2), id = `K1-${String(lv).padStart(2, '0')}${String(n).padStart(2, '0')}`;
     const viewPremium = /east|north/.test(VIEWS[t.flat]) ? 1.04 : 1;
     const price = Math.round((t.area * 7800 * (1 + 0.018 * (lv - 1)) * viewPremium) / 1000) * 1000;
     const x = r(), status: UnitStatus = x < 0.18 ? 'sold' : x < 0.32 ? 'reserved' : 'available';
@@ -47,13 +48,13 @@ export const tower: ProjectDefinition = {
   heights: H,
   levels,
   typical: TYPICAL,
+  levelPlan: lv => (lv === 1 ? AMENITY : undefined),   // level 1: residents' gym and prayer rooms
   ground: GF,
   roof: ROOFPLAN,
-  slabRects: lv => lv === 1 ? [[0, 8.57, 0, 22.1], [11.09, 21.12, 0, 22.1], [8.57, 11.09, 0, 1.05], [8.57, 11.09, 4.3, 17.8], [8.57, 11.09, 21.1, 22.1]] : SLAB_RECTS,
+  slabRects: lv => lv === 1 ? [[0, 8.57, 0, 22.1], [11.09, 21.12, 0, 22.1], [8.57, 11.09, 0, 1.05], [8.57, 11.09, 4.3, 22.1]] : SLAB_RECTS,
   stairs: STAIRS,
   groundStairs: [
-    { name: 'North stair', x0: 8.57, x1: 11.09, zCorr: 4.3, zWall: 1.05, dir: -1 },
-    { name: 'South stair', x0: 8.57, x1: 11.09, zCorr: 17.8, zWall: 21.1, dir: 1 }
+    { name: 'North stair', x0: 8.57, x1: 11.09, zCorr: 4.3, zWall: 1.05, dir: -1 }
   ],
   unitTypes: UNIT_TYPES,
   units: sampleUnits(),

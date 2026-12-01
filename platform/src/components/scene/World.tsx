@@ -20,7 +20,8 @@ export function World() {
     (async () => {
       set({ loadMsg: 'structure', loadPct: 0.15 }); await tick();
       setMaxAnisotropy(Math.min(8, gl.capabilities.getMaxAnisotropy()));
-      const r = new Runtime(tower, towerHooks, { physical: useStore.getState().quality !== 'low' });
+      const r = new Runtime(tower, { ground: towerHooks.ground, roof: towerHooks.roof }, {   // exterior is shown as film; only floor plates are modelled live
+        physical: useStore.getState().quality !== 'low' });
       if (cancelled) return;
       set({ loadMsg: 'lighting', loadPct: 0.7 }); await tick();
       r.makeEnvironments(gl); r.setTime(useStore.getState().time);

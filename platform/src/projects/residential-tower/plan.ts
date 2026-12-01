@@ -167,19 +167,22 @@ const CORE: PlanPart = {
   rooms: [
     ROOM('Core', 'Corridor', 8.57, 10.57, 4.3, 17.8, 'corridor'), ROOM('Core', 'Corridor', 10.57, 10.92, 8.45, 12.45, 'corridor'),
     ROOM('Core', 'Corridor', 10.57, 11.09, 4.3, 4.75, 'corridor'), ROOM('Core', 'Corridor', 10.57, 11.09, 17.35, 17.8, 'corridor'),
-    ROOM('Core', 'North stair', 8.57, 11.09, 0.25, 4.3, null), ROOM('Core', 'South stair', 8.57, 11.09, 17.8, 21.85, null)
+    ROOM('Core', 'North stair', 8.57, 11.09, 0.25, 4.3, null), ROOM('Core', 'Corridor', 8.57, 11.09, 17.8, 21.85, 'corridor')
   ],
   furn: [F('plant', 8.85, 7.3), F('plant', 8.85, 14.75), F('bench', 10.71, 11.1, 270)]
 };
 
+// generous circulation: no floor lamps, play corners or shoe racks in the walking routes
+for (const p of [F01, F02, F03, F04, F05, F06]) p.furn = p.furn.filter(f => !['lamp', 'play', 'shoe'].includes(f.t));
+export const FLATS: PlanPart[] = [F01, F02, F03, F04, F05, F06];
+export const CORE_PART = CORE;
 export const TYPICAL: PlanPart[] = [F01, F02, F03, F04, F05, F06, CORE];
 
-/* Slab pieces (leave the two stair wells open) */
-export const SLAB_RECTS: [number, number, number, number][] = [[0, 8.57, 0, 22.1], [11.09, 21.12, 0, 22.1], [8.57, 11.09, 0, 0.25], [8.57, 11.09, 4.3, 17.8], [8.57, 11.09, 21.85, 22.1]];
+/* Slab pieces (leave the stair well open) */
+export const SLAB_RECTS: [number, number, number, number][] = [[0, 8.57, 0, 22.1], [11.09, 21.12, 0, 22.1], [8.57, 11.09, 0, 0.25], [8.57, 11.09, 4.3, 22.1]];
 /* Stairs: switchback, flight A rises towards the facade, flight B returns */
 export const STAIRS: StairDef[] = [
-  { name: 'North stair', x0: 8.57, x1: 11.09, zCorr: 4.3, zWall: 0.25, dir: -1 },
-  { name: 'South stair', x0: 8.57, x1: 11.09, zCorr: 17.8, zWall: 21.85, dir: 1 }
+  { name: 'North stair', x0: 8.57, x1: 11.09, zCorr: 4.3, zWall: 0.25, dir: -1 }
 ];
 export const LIFTS = { x0: 6.61, x1: 8.37, z: [[8.6, 10.5, 9.6], [10.7, 12.6, 11.6]] };
 
@@ -228,7 +231,7 @@ export const GF: PlanPart & { shops: [number, number, number, number, 'n' | 's' 
 /* ---------- Roof terrace (shared) ---------- */
 export const ROOFPLAN: { houses: [number, number, number, number, number, string | null][]; rooms: Room[]; furn: FurnitureItem[] } = {
   houses: [ // stair head houses + lift overrun: x0,x1,z0,z1,height, door side
-    [8.57, 11.09, 0.25, 4.85, 3.0, 's'], [8.57, 11.09, 17.15, 21.85, 3.0, 'n'], [6.41, 8.57, 8.45, 12.8, 3.6, null]
+    [8.57, 11.09, 0.25, 4.85, 3.0, 's'], [6.41, 8.57, 8.45, 12.8, 3.6, null]
   ],
   rooms: [ROOM('Roof', 'Shared roof terrace', 0.25, 20.87, 0.25, 21.85, 'deck')],
   furn: [

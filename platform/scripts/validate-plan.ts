@@ -20,13 +20,12 @@ const spec = [
 ];
 const issues: Issue[] = [];
 issues.push(...checkMeasurements(spec));
-issues.push(...checkFurniture('typical floor', tower.typical), ...checkFurniture('ground floor', [tower.ground]));
+issues.push(...checkFurniture('typical floor', tower.typical), ...checkFurniture('ground floor', [tower.ground]), ...checkFurniture('amenity floor', tower.levelPlan?.(1) ?? []));
 const { ctx } = buildArchitecture(tower, towerHooks);
-buildFurnitureLight(ctx, 'scandi', true);
+buildFurnitureLight(ctx, 'luxury', true);
 const starts: Record<number, [number, number][]> = { 0: [[7.0, 15.5], [22.6, 11], [2.5, 23.5], [3, -1.6], [15, -1.6]], [ctx.ROOF]: [[9.85, 6.0]] };
 for (let lv = 1; lv < ctx.ROOF; lv++) starts[lv] = [[9.6, 11.1]];
 issues.push(...checkReachability(ctx, starts));
-issues.push(...checkTour(ctx, 'building tour', tower.tours.building));
 for (const u of tower.units) issues.push(...checkTour(ctx, 'tour ' + u.id, tower.tours.apartment(u)));
 
 const errors = issues.filter(i => i.level === 'error'), warns = issues.filter(i => i.level === 'warn');

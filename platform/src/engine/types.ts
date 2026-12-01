@@ -14,7 +14,7 @@ export interface Wall { x0: number; x1: number; z0: number; z1: number; k: WallK
 export interface Rail { x0: number; x1: number; z0: number; z1: number; rail: true }
 export type WallLike = Wall | Rail;
 
-export type FloorFinish = 'floorWood' | 'floorTile' | 'deck' | 'corridor' | 'shopFloor' | 'lobbyFloor' | null;
+export type FloorFinish = 'gymFloor' | 'prayCarpet' | 'floorWood' | 'floorTile' | 'deck' | 'corridor' | 'shopFloor' | 'lobbyFloor' | null;
 export interface Room { flat: string; name: string; x0: number; x1: number; z0: number; z1: number; fl: FloorFinish }
 
 export interface FurnitureItem { t: string; x: number; z: number; r: number; o: Record<string, any> }
@@ -42,6 +42,8 @@ export interface ProjectDefinition {
   heights: { gfFloor: number; gfHeight: number; gfWall: number; floorToFloor: number; wallH: number; slab: number; residentialLevels: number; eye: number; cutAbove: number };
   levels: LevelDef[];
   typical: PlanPart[];
+  /** optional different plan for one level (amenity floors); defaults to `typical` */
+  levelPlan?: (level: number) => PlanPart[] | undefined;
   ground: PlanPart & { shops: [number, number, number, number, 'n' | 's' | 'e'][] };
   roof: { houses: [number, number, number, number, number, string | null][]; rooms: Room[]; furn: FurnitureItem[] };
   slabRects: (level: number) => [number, number, number, number][];

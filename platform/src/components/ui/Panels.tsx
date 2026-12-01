@@ -1,10 +1,9 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { useStore, persist, type Quality } from '@/state/store';
-import { flatName, levelLabel, money, num, t, viewName } from '@/i18n';
+import { useStore } from '@/state/store';
+import { flatName, levelLabel, money, num, roomName, t, viewName } from '@/i18n';
 import { tower } from '@/projects/residential-tower';
-import { STYLES, type StyleKey } from '@/engine/materials/library';
-import { FILMS, GALLERY } from '@/config/media';
+import TOURS from '@/config/tours.json';
 import { whatsappLink } from './UnitDrawer';
 import type { Unit } from '@/engine/types';
 
@@ -34,14 +33,14 @@ export function Availability() {
       <div className="filters">
         <label>{t(lang, 'bedrooms')}<select value={beds} onChange={e => setBeds(+e.target.value)}><option value={0}>{t(lang, 'any')}</option><option value={1}>1</option><option value={2}>2</option></select></label>
         <label>{t(lang, 'status')}<select value={status} onChange={e => setStatus(e.target.value as any)} data-testid="f-status"><option value="all">{t(lang, 'all')}</option><option value="available">{t(lang, 'available')}</option><option value="reserved">{t(lang, 'reserved')}</option><option value="sold">{t(lang, 'sold')}</option></select></label>
-        <label>{t(lang, 'floor')}<select value={floor} onChange={e => setFloor(+e.target.value)}><option value={0}>{t(lang, 'allFloors')}</option>{Array.from({ length: ROOF - 1 }, (_, i) => <option key={i} value={i + 1}>{levelLabel(lang, i + 1, ROOF)}</option>)}</select></label>
+        <label>{t(lang, 'floor')}<select value={floor} onChange={e => setFloor(+e.target.value)}><option value={0}>{t(lang, 'allFloors')}</option>{Array.from({ length: ROOF - 2 }, (_, i) => <option key={i} value={i + 2}>{levelLabel(lang, i + 2, ROOF)}</option>)}</select></label>
         <label>{t(lang, 'maxPrice')}<select value={max} onChange={e => setMax(+e.target.value)}><option value={0}>{t(lang, 'any')}</option>{[0.6, 0.7, 0.8, 0.9].map(k => { const v = Math.round(maxPrice * k / 10000) * 10000; return <option key={k} value={v}>{money(lang, v)}</option>; })}</select></label>
         <label>{t(lang, 'sortBy')}<select value={sort} onChange={e => setSort(e.target.value as any)}><option value="floor">{t(lang, 'sortFloor')}</option><option value="price">{t(lang, 'sortPrice')}</option><option value="area">{t(lang, 'sortArea')}</option></select></label>
         <span className="count" data-testid="count">{num(lang, list.length)} {t(lang, 'resultCount')}</span>
       </div>
       {/* stacking diagram: every residence by floor, coloured by status */}
       <div className="stack" aria-hidden>
-        {Array.from({ length: ROOF - 1 }, (_, i) => ROOF - 1 - i).map(lv => (
+        {Array.from({ length: ROOF - 2 }, (_, i) => ROOF - 1 - i).map(lv => (
           <div className="stack-row" key={lv}><span>{num(lang, lv)}</span>{tower.unitTypes.map(ty => { const u = units.find(x => x.level === lv && x.flat === ty.flat); return u ? <button key={u.id} className={`cell s-${u.status} ${list.includes(u) ? '' : 'dim'}`} title={u.id} onClick={() => openUnit(u)} /> : null; })}</div>
         ))}
       </div>
@@ -125,36 +124,27 @@ export function Booking() {
   );
 }
 
-/* ---------------- display settings ---------------- */
-export function Settings() {
-  const lang = useStore(s => s.lang), style = useStore(s => s.style), time = useStore(s => s.time), quality = useStore(s => s.quality), ultra4k = useStore(s => s.ultra4k), showFps = useStore(s => s.showFps), exploded = useStore(s => s.exploded), mode = useStore(s => s.mode), set = useStore(s => s.set);
-  const Seg = <T extends string>({ value, opts, onPick, label, tid }: { value: T; opts: [T, string][]; onPick: (v: T) => void; label: string; tid: string }) => (
-    <div className="seg-row"><span>{label}</span><div className="seg" role="radiogroup" aria-label={label}>{opts.map(([v, l]) => <button key={v} role="radio" aria-checked={value === v} className={value === v ? 'on' : ''} onClick={() => onPick(v)} data-testid={`${tid}-${v}`}>{l}</button>)}</div></div>
-  );
+/* ---------------- residence walkthrough: film + room stills + key facts ---------------- */
+export function Tour() {
+  const lang = useStore(s => s.lang), units = useStore(s => s.units), selected = useStore(s => s.selected), set = useStore(s => s.set);
+  const u = units.find(x => x.id === selected);
+  const tour = u ? (TOURS as Record<string, { video: string; poster: string; rooms: { key: string; src: string }[] }>)[u.type] : null;
+  const [still, setStill] = useState<string | null>(null);
+  if (!u) return null;
+  const type = tower.unitTypes.find(x => x.code === u.type)!;
+  const facts = [`${num(lang, u.area, 1)} ${t(lang, 'sqm')}`, `${num(lang, u.bedrooms)} ${t(lang, 'bedroom')}${type.maid ? ` + ${t(lang, 'maid')}` : ''}`, `${num(lang, u.bathrooms)} ${t(lang, 'bathrooms')}`, `${num(lang, type.balconies)} ${t(lang, 'balconies')}`, `${t(lang, 'view')}: ${viewName(lang, u.view)}`];
   return (
-    <Sheet title={t(lang, 'settings')} testid="settings">
-      <Seg label={t(lang, 'style')} value={style} tid="style" opts={(Object.keys(STYLES) as StyleKey[]).map(k => [k, lang === 'ar' ? STYLES[k].nameAr : STYLES[k].name])} onPick={v => set({ style: v })} />
-      <Seg label={t(lang, 'time')} value={time} tid="time" opts={[['day', t(lang, 'day')], ['sunset', t(lang, 'sunset')], ['night', t(lang, 'night')]]} onPick={v => set({ time: v })} />
-      <Seg label={t(lang, 'quality')} value={quality} tid="q" opts={(['low', 'medium', 'high', 'ultra'] as Quality[]).map(q => [q, t(lang, q)])} onPick={v => { set({ quality: v }); persist('quality', v); }} />
-      <label className="check"><input type="checkbox" checked={ultra4k} disabled={quality !== 'ultra'} onChange={e => set({ ultra4k: e.target.checked })} data-testid="4k" /> {t(lang, 'ultra4k')}</label>
-      <label className="check"><input type="checkbox" checked={showFps} onChange={e => set({ showFps: e.target.checked })} data-testid="fps-toggle" /> {t(lang, 'fps')}</label>
-      <label className="check"><input type="checkbox" checked={exploded} disabled={mode !== 'explore'} onChange={e => set({ exploded: e.target.checked, focus: e.target.checked ? -1 : useStore.getState().focus, selected: null })} data-testid="explode" /> {t(lang, 'exploded')}</label>
-    </Sheet>
-  );
-}
-
-/* ---------------- external cinematic film (e.g. Higgsfield) ---------------- */
-export function Film() {
-  const lang = useStore(s => s.lang);
-  const film = FILMS.find(f => f.src);
-  const [zoom, setZoom] = useState<string | null>(null);
-  return (
-    <Sheet title={film ? (lang === 'ar' ? film.titleAr : film.title) : t(lang, 'film')} wide testid="film">
-      {film ? <video className="film" src={film.src} poster={film.poster} controls playsInline loop preload="metadata" /> : <p className="empty">{t(lang, 'noFilm')}</p>}
-      <div className="gallery">
-        {GALLERY.map(g => <button key={g.src} onClick={() => setZoom(g.src)} aria-label={lang === 'ar' ? g.titleAr : g.title}><img src={g.src} alt={lang === 'ar' ? g.titleAr : g.title} loading="lazy" /><span>{lang === 'ar' ? g.titleAr : g.title}</span></button>)}
+    <Sheet title={`${flatName(lang, u.flat)} · ${levelLabel(lang, u.level, ROOF)}`} wide testid="tour">
+      {tour ? (still ? <img className="film" src={still} alt="" onClick={() => setStill(null)} /> : <video className="film" key={tour.video} src={tour.video} poster={tour.poster} controls autoPlay playsInline preload="metadata" data-testid="tour-video" />) : <p className="empty">{t(lang, 'noFilm')}</p>}
+      {tour && <div className="chips" aria-label={t(lang, 'rooms')}>
+        <button className={!still ? 'on' : ''} onClick={() => setStill(null)}>▶ {t(lang, 'walkthroughTitle')}</button>
+        {tour.rooms.map(r => <button key={r.key} className={still === r.src ? 'on' : ''} onClick={() => setStill(r.src)}>{roomName(lang, r.key)}</button>)}
+      </div>}
+      <div className="tour-foot">
+        <ul className="facts-line">{facts.map(f => <li key={f}>{f}</li>)}</ul>
+        <div className="tour-price"><span className={`status s-${u.status}`}>{t(lang, u.status)}</span><strong>{u.status === 'sold' ? '—' : money(lang, u.price, tower.currency)}</strong></div>
+        {u.status !== 'sold' && <button className="gold" onClick={() => set({ panel: 'booking', bookingUnit: u.id })}>{t(lang, 'reserve')}</button>}
       </div>
-      {zoom && <div className="lightbox" onClick={() => setZoom(null)} role="dialog"><img src={zoom} alt="" /></div>}
     </Sheet>
   );
 }
@@ -165,7 +155,6 @@ export function Panels() {
   if (panel === 'favorites') return <Favorites />;
   if (panel === 'compare') return <Compare />;
   if (panel === 'booking') return <Booking />;
-  if (panel === 'settings') return <Settings />;
-  if (panel === 'film') return <Film />;
+  if (panel === 'tour') return <Tour />;
   return null;
 }

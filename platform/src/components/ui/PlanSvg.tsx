@@ -12,14 +12,15 @@ const FILL: Record<string, string> = { floorWood: '#efe4d2', floorTile: '#e3e7ea
 function partsFor(lv: number): { rooms: Room[]; walls: WallLike[] } {
   if (lv === 0) return { rooms: tower.ground.rooms, walls: tower.ground.walls };
   if (lv === tower.levels.length - 1) return { rooms: tower.roof.rooms, walls: [] };
-  return { rooms: tower.typical.flatMap((p: PlanPart) => p.rooms), walls: tower.typical.flatMap((p: PlanPart) => p.walls) };
+  const parts = tower.levelPlan?.(lv) ?? tower.typical;
+  return { rooms: parts.flatMap((p: PlanPart) => p.rooms), walls: parts.flatMap((p: PlanPart) => p.walls) };
 }
 const area = (r: Room) => (r.x1 - r.x0) * (r.z1 - r.z0);
 
 /** Architectural plan of one residence, drawn from the same data as the 3D model. */
 export function UnitPlan({ unit }: { unit: Unit }) {
   const lang = useStore(s => s.lang);
-  const { rooms, walls } = partsFor(1);
+  const { rooms, walls } = partsFor(unit.level);
   const [x0, x1, z0, z1] = unit.rect, pad = 0.4;
   const mine = rooms.filter(r => r.flat === unit.flat);
   const inRect = (w: WallLike) => w.x1 > x0 - 0.05 && w.x0 < x1 + 0.05 && w.z1 > z0 - 0.05 && w.z0 < z1 + 0.05;

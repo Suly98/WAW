@@ -74,7 +74,7 @@ export const ITEMS: Record<string, ItemDef> = {
       P.r('throw', L / 2 - 0.32, 0.53, 0.12, 0.42, 0.03, 0.66, 0.012);
     }
   } },
-  coffee: { size: (_o: any) => [1.0, 0.55], solid: true, parts(o: any, S: string, P: any) {
+  coffee: { size: (_o: any) => [0.9, 0.5], solid: true, parts(o: any, S: string, P: any) {
     if (S === 'luxury') {
       P.r('top', 0, 0.37, 0, 1.04, 0.05, 0.58, 0.012);
       for (const s of [-1, 1]) { P('box', 'metal', s * 0.48, 0.17, 0, 0.025, 0.34, 0.5); P('box', 'metal', s * 0.48, 0.015, 0, 0.06, 0.03, 0.54); }
@@ -98,11 +98,11 @@ export const ITEMS: Record<string, ItemDef> = {
     P.r('screen', 0, top + 0.06 + 0.37, -0.1, sw, 0.72, 0.035, 0.008); P('box', 'screen', 0, top + 0.03, -0.1, 0.3, 0.06, 0.18);
     books(P, -w / 2 + 0.2, top, 0.05, 2); herb(P, w / 2 - 0.18, top, 0.04, Math.round(w * 97));
   } },
-  dining: { size: (_o: any) => [1.6, 1.9], solid: true, parts(o: any, S: string, P: any) {
+  dining: { size: (_o: any) => [1.3, 1.75], solid: true, parts(o: any, S: string, P: any) {
     const ceil = o.ceil || 2.75;
     if (S === 'luxury') {
-      P.r('top', 0, 0.74, 0, 1.64, 0.05, 0.92, 0.012);
-      for (const s of [-1, 1]) { P.r('woodDark', s * 0.5, 0.37, 0, 0.22, 0.66, 0.5, 0.015); P('box', 'metal', s * 0.5, 0.02, 0, 0.3, 0.04, 0.6); }
+      P.r('top', 0, 0.74, 0, 1.3, 0.05, 0.86, 0.012);
+      for (const s of [-1, 1]) { P.r('woodDark', s * 0.38, 0.37, 0, 0.2, 0.66, 0.46, 0.015); P('box', 'metal', s * 0.38, 0.02, 0, 0.28, 0.04, 0.56); }
     } else if (S === 'family') {
       P('box', 'wood', 0, 0.74, 0, 0.72, 0.04, 0.9); for (const s of [-1, 1]) P('cyl', 'wood', s * 0.35, 0.74, 0, 0.9, 0.04, 0.9);
       P('cyl', 'metal', 0, 0.37, 0, 0.14, 0.7, 0.14); P('cyl', 'metal', 0, 0.02, 0, 0.7, 0.04, 0.5);
@@ -110,13 +110,13 @@ export const ITEMS: Record<string, ItemDef> = {
       P.r('wood', 0, 0.74, 0, 1.6, 0.04, 0.9, 0.012); legs4(P, 'wood', 1.6, 0.9, 0.72, 0.05, 0.1);
     }
     const seat = ['fabric', 'fabric2', 'fabric3'];
-    for (const sz of [-1, 1]) for (let i = -1; i <= 1; i++) {
-      const x = i * 0.52, z = sz * 0.66, back = z + sz * 0.21;
+    for (const sz of [-1, 1]) for (const i of [-0.5, 0.5]) {
+      const x = i * 0.62, z = sz * 0.62, back = z + sz * 0.21;
       if (S === 'luxury') {
         P.r('fabric', x, 0.47, z, 0.46, 0.1, 0.44, 0.035); P.r('fabric', x, 0.78, back, 0.46, 0.55, 0.07, 0.03);
         legs4((g, m, lx, ly, lz, a, b, c) => P(g, m, x + lx, ly, z + lz, a, b, c), 'metal', 0.42, 0.4, 0.42, 0.025, 0.04);
       } else if (S === 'family') {
-        const m = seat[(i + 1 + (sz > 0 ? 1 : 0)) % 3];
+        const m = seat[(Math.round(i + 1.5) + (sz > 0 ? 1 : 0)) % 3];
         P('cyl', m, x, 0.46, z, 0.46, 0.08, 0.44); P.r(m, x, 0.72, back, 0.44, 0.38, 0.06, 0.03); P('cyl', 'wood', x, 0.21, z, 0.08, 0.42, 0.08);
       } else {
         P.r('wood', x, 0.45, z, 0.44, 0.035, 0.42, 0.012); P.r('wood', x, 0.72, back, 0.42, 0.2, 0.025, 0.01);
@@ -292,6 +292,44 @@ export const ITEMS: Record<string, ItemDef> = {
 };
 
 
+/* ---------- amenity floor: gym and prayer rooms ---------- */
+Object.assign(ITEMS, {
+  treadmill: { size: () => [0.85, 1.9], solid: true, parts(_o: any, _S: string, P: any) {
+    P.r('black', 0, 0.14, 0.1, 0.8, 0.16, 1.65, 0.04); P('box', 'tyre', 0, 0.225, 0.1, 0.56, 0.012, 1.45);
+    for (const s of [-1, 1]) { P('box', 'steel', s * 0.36, 0.72, -0.62, 0.05, 1.05, 0.06, 0.18, 0, 0); P.r('black', s * 0.36, 1.05, -0.28, 0.05, 0.05, 0.7, 0.02); }
+    P.r('black', 0, 1.28, -0.72, 0.62, 0.36, 0.06, 0.02, 0.35, 0, 0); P.r('screen', 0, 1.3, -0.705, 0.42, 0.24, 0.05, 0.01, 0.35, 0, 0);
+  } },
+  bike: { size: () => [0.6, 1.2], solid: true, parts(_o: any, _S: string, P: any) {
+    P.r('black', 0, 0.05, 0, 0.52, 0.06, 1.1, 0.02); P('cyl', 'black', 0, 0.42, -0.25, 0.52, 0.09, 0.52, 0, 0, PI / 2); P('cyl', 'steel', 0, 0.42, -0.25, 0.3, 0.1, 0.3, 0, 0, PI / 2);
+    P('box', 'steel', 0, 0.62, 0.22, 0.06, 0.75, 0.07, -0.25, 0, 0); P.r('black', 0, 1.0, 0.33, 0.24, 0.07, 0.3, 0.03);
+    P('box', 'steel', 0, 0.78, -0.42, 0.06, 0.9, 0.07, 0.2, 0, 0); P.r('black', 0, 1.22, -0.5, 0.48, 0.05, 0.06, 0.02); P.r('screen', 0, 1.3, -0.52, 0.2, 0.14, 0.03, 0.008, 0.3, 0, 0);
+  } },
+  weightbench: { size: () => [1.3, 1.9], solid: true, parts(_o: any, _S: string, P: any) {
+    P.r('black', 0, 0.44, 0.25, 0.32, 0.08, 1.25, 0.03); for (const z of [-0.25, 0.75]) P('box', 'steel', 0, 0.2, z, 0.34, 0.4, 0.05);
+    for (const s of [-1, 1]) { P('box', 'steel', s * 0.5, 0.6, -0.55, 0.06, 1.2, 0.06); P('cyl', 'tyre', s * 0.6, 1.08, -0.55, 0.42, 0.05, 0.42, 0, 0, PI / 2); P('cyl', 'tyre', s * 0.52, 1.08, -0.55, 0.34, 0.04, 0.34, 0, 0, PI / 2); }
+    P('cyl', 'steel', 0, 1.08, -0.55, 0.03, 1.28, 0.03, 0, 0, PI / 2);
+  } },
+  rack: { size: () => [2.0, 0.55], solid: true, parts(_o: any, _S: string, P: any) {
+    for (const s of [-1, 1]) P('box', 'black', s * 0.95, 0.5, 0, 0.06, 1.0, 0.5);
+    for (const [y, tilt] of [[0.34, 0.25], [0.78, 0.25]] as number[][]) { P('box', 'steel', 0, y, 0, 1.9, 0.03, 0.4, tilt, 0, 0); for (let i = 0; i < 6; i++) { const x = -0.78 + i * 0.31, r = 0.13 + i * 0.012; P('cyl', 'steel', x, y + 0.1, 0, 0.03, 0.2, 0.03, 0, 0, PI / 2); for (const dx of [-0.1, 0.1]) P('cyl', 'tyre', x + dx, y + 0.1, 0, r, 0.07, r, 0, 0, PI / 2); } }
+  } },
+  mat: { size: () => [0.7, 1.8], solid: false, parts(o: any, _S: string, P: any) { P.r(['fabric2', 'fabric3', 'throw'][(o.seed || 0) % 3], 0, 0.018, 0, 0.66, 0.014, 1.75, 0.006); } },
+  prayrow: { size: (o: any) => [0.75, o.len || 3], solid: false, parts(o: any, _S: string, P: any) {   // a woven row line on the carpet marks each prayer row
+    const len = o.len || 3;
+    P('box', 'carpetLine', -0.6, 0.017, 0, 0.05, 0.006, len); P('box', 'carpetLine', -0.5, 0.017, 0, 0.015, 0.006, len);
+  } },
+  bookcase: { size: () => [1.4, 0.34], solid: true, parts(_o: any, _S: string, P: any) {
+    P.r('woodDark', 0, 0.9, 0, 1.4, 1.8, 0.32, 0.01);
+    for (let k = 0; k < 4; k++) { P('box', 'wood', 0, 0.25 + k * 0.42, 0.01, 1.32, 0.34, 0.3); for (let i = 0; i < 9; i++) P('box', ['book1', 'book2', 'book3'][(i + k) % 3], -0.56 + i * 0.14, 0.24 + k * 0.42, 0.05, 0.05, 0.26, 0.2); }
+  } },
+  basinrow: { size: (o: any) => [o.w || 2.4, 0.5], solid: true, parts(o: any, _S: string, P: any) {
+    const w = o.w || 2.4, n = Math.max(2, Math.round(w / 0.8));
+    P.r('top', 0, 0.82, 0, w, 0.05, 0.48, 0.01); P.r('woodDark', 0, 0.4, -0.02, w - 0.06, 0.78, 0.42, 0.01);
+    for (let i = 0; i < n; i++) { const x = -w / 2 + (i + 0.5) * (w / n); P('cyl', 'ceramic', x, 0.86, 0.02, 0.38, 0.06, 0.3); P('cyl', 'metal', x, 0.98, -0.16, 0.025, 0.22, 0.025); }
+    P.r('glassware', 0, 1.5, -0.225, w - 0.1, 0.8, 0.015, 0.006);
+  } }
+} as Record<string, ItemDef>);
+
 /* ---------- detailed (GLB) versions for the focused floor ---------- */
 /** Contemporary low sofa: crisp upholstered blocks on a recessed plinth, loose back cushions, scanned throw pillows. */
 const sofaHi = (o: any, S: string, P: any) => {
@@ -333,11 +371,11 @@ ITEMS.tv.hi = (o: any, S: string, P: any) => {
 ITEMS.chair.hi = (o: any, S: string, P: any) => { if (!P.model('modern_arm_chair_01', null, 0, 0, 0.04, 0, 0.6)) ITEMS.chair.parts(o, S, P); };
 ITEMS.dining.hi = (o: any, S: string, P: any) => {
   const ceil = o.ceil || 2.75;
-  if (S === 'luxury') { P.r('top', 0, 0.74, 0, 1.64, 0.05, 0.92, 0.012); for (const s of [-1, 1]) { P.r('woodDark', s * 0.5, 0.37, 0, 0.22, 0.66, 0.5, 0.015); P('box', 'metal', s * 0.5, 0.02, 0, 0.3, 0.04, 0.6); } }
+  if (S === 'luxury') { P.r('top', 0, 0.74, 0, 1.3, 0.05, 0.86, 0.012); for (const s of [-1, 1]) { P.r('woodDark', s * 0.38, 0.37, 0, 0.2, 0.66, 0.46, 0.015); P('box', 'metal', s * 0.38, 0.02, 0, 0.28, 0.04, 0.56); } }
   else if (S === 'family') { P('box', 'wood', 0, 0.74, 0, 0.72, 0.04, 0.9); for (const s of [-1, 1]) P('cyl', 'wood', s * 0.35, 0.74, 0, 0.9, 0.04, 0.9); P('cyl', 'metal', 0, 0.37, 0, 0.14, 0.7, 0.14); P('cyl', 'metal', 0, 0.02, 0, 0.7, 0.04, 0.5); }
   else { P.r('wood', 0, 0.74, 0, 1.6, 0.04, 0.9, 0.012); legs4(P, 'wood', 1.6, 0.9, 0.72, 0.05, 0.1); }
   const seatMats = ['fabric', 'fabric2', 'fabric3'];
-  for (const sz of [-1, 1]) for (let i = -1; i <= 1; i++) P.model('chair_' + S, S === 'family' ? { fabric: seatMats[(i + 2 + (sz > 0 ? 1 : 0)) % 3] } : null, i * 0.52, 0, sz * 0.66, sz > 0 ? PI : 0);
+  for (const sz of [-1, 1]) for (const i of [-0.5, 0.5]) P.model('chair_' + S, S === 'family' ? { fabric: seatMats[(Math.round(i + 1.5) + (sz > 0 ? 1 : 0)) % 3] } : null, i * 0.62, 0, sz * 0.62, sz > 0 ? PI : 0);
   P.model('vase', null, -0.35, 0.765, 0, 0); for (let i = 0; i < 3; i++) P('sph', i === 1 ? 'fabric3' : 'shade', -0.35 + (i - 1) * 0.045, 1.05 + (i % 2) * 0.03, (i % 2 ? 0.03 : -0.02), 0.065, 0.06, 0.065);
   P.model('bowl', null, 0.3, 0.765, 0.05, 0); [['fruitA', -0.05, 0.02], ['fruitB', 0.06, 0.03], ['fruitC', 0, -0.05], ['fruitA', 0.02, 0.05]].forEach(([m, dx, dz]: any, i) => P('sph', m, 0.3 + dx, 0.85 + (i === 3 ? 0.04 : 0), 0.05 + dz, 0.085, 0.08, 0.085));
   if (o.nopendant) { P('cyl', 'lampBody', 0.05, 0.8, -0.2, 0.12, 0.02, 0.12); P('cyl', 'shade', 0.05, 0.89, -0.2, 0.09, 0.16, 0.09); P.lamp(0.05, 0.9, -0.2); }

@@ -48,12 +48,13 @@ function framing(focus: number, unitId: string | null) {
   const u = unitId ? st.units.find(x => x.id === unitId) : null;
   if (u) {
     const [x0, x1, z0, z1] = u.rect, cx = c.WX((x0 + x1) / 2), cz = c.WZ((z0 + z1) / 2), y = c.levels[u.level].y + SHARED.uLevelOffset.value[u.level].y;
-    const out = new THREE.Vector3(cx, 0, cz); if (out.lengthSq() < 1) out.set(1, 0, 1); out.normalize();
-    return { target: new THREE.Vector3(cx, y + 0.8, cz), pos: new THREE.Vector3(cx + out.x * 9, y + 14, cz + out.z * 9) };
+    // same viewing direction as the floor view, simply closer: the model never spins when a residence is picked
+    return { target: new THREE.Vector3(cx, y + 0.6, cz), pos: new THREE.Vector3(cx + 7.4, y + 14, cz + 10) };
   }
-  if (focus < 0) return { target: new THREE.Vector3(0, st.exploded ? 22 : 17, 0), pos: new THREE.Vector3(38, st.exploded ? 44 : 36, 48) };
-  const y = c.levels[focus].y + 0.5;
-  return { target: new THREE.Vector3(0, y, 0), pos: new THREE.Vector3(17, y + 31, 22) };
+  const lv = Math.max(0, focus), y = c.levels[lv].y + 0.5;
+  // three-quarter model view; narrower screens stand further back so the whole plate fits
+  const k = typeof window !== 'undefined' && window.innerWidth / window.innerHeight < 1 ? 1.75 : 1;
+  return { target: new THREE.Vector3(0, y, 0), pos: new THREE.Vector3(15.5 * k, y + 29 * k, 21 * k) };
 }
 
 /* ------------------------------------------------------------------ cinematic intro: aerial arc down to the dollhouse */
@@ -72,7 +73,7 @@ export function CameraDirector() {
   const walk = useRef({ lv: 1, x: 12.9, z: 16.5, yaw: Math.PI, pitch: -0.05, y: 0, keys: {} as Record<string, boolean>, locked: false, drag: null as null | { id: number; x: number; y: number }, busy: false });
   const tour = useRef({ curves: [] as Curve[], seg: 0, t: 0, fading: false, hold: 0, key: '' });
   const q = useRef(new THREE.Quaternion()), m4 = useRef(new THREE.Matrix4());
-  const lastCaption = useRef('');
+  const lastCaption = useRef(''), shift = useRef(0);
   const pcam = camera as THREE.PerspectiveCamera;
 
   const setNear = (n: number) => { if (pcam.near !== n) { pcam.near = n; pcam.updateProjectionMatrix(); } };
@@ -231,6 +232,10 @@ export function CameraDirector() {
         camera.position.lerpVectors(F.p0, F.p1, e); ctl.target.lerpVectors(F.t0, F.t1, e); camera.lookAt(ctl.target);
         if (F.t >= F.dur) { fly.current = null; ctl.update(); }
       } else ctl?.update();
+      // keep the model clear of the residence panel: slide the picture sideways while a residence is open
+      const wide = size.width > 1000, want = st.selected && wide ? (st.lang === 'ar' ? -0.17 : 0.17) : 0;
+      shift.current += (want - shift.current) * Math.min(1, dt * 4);
+      if (Math.abs(shift.current) > 0.002) pcam.setViewOffset(size.width, size.height, shift.current * size.width, 0, size.width, size.height); else if (pcam.view) pcam.clearViewOffset();
       if (ctl) { const rtc = rt.ctx; bus.cam.x = ctl.target.x + rtc.W / 2; bus.cam.z = ctl.target.z + rtc.D / 2; bus.cam.lv = st.focus; const d = ctl.target.clone().sub(camera.position); bus.cam.yaw = Math.atan2(-d.x, -d.z); }
       return;
     }
@@ -264,5 +269,5 @@ export function CameraDirector() {
     }
   });
 
-  return <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={1.48} minDistance={3} maxDistance={260} enablePan />;
+  return <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.08} maxPolarAngle={1.48} minDistance={6} maxDistance={110} enablePan={false} />;
 }

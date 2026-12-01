@@ -1,8 +1,8 @@
 import type { Lang } from '@/state/store';
 
 const en = {
-  brand: 'Kuthban 1', tagline: 'Fifty-four residences · Kuthban 1',
-  heroTitle: 'Live above the city', heroSub: 'Nine floors of light-filled residences, ground-floor boutiques and a shared roof terrace.',
+  brand: 'Kuthban 1', tagline: 'Residences · Muscat',
+  heroTitle: 'Kuthban 1', heroSub: 'Forty-eight residences above boutique shops, with a private gym, prayer rooms and a roof terrace.',
   explore: 'Explore residences', film: 'Watch the film', tourBuilding: 'Building tour', availability: 'Availability', favorites: 'Favourites', compare: 'Compare', contact: 'Enquire',
   settings: 'Display', skipIntro: 'Skip intro', whole: 'Whole building', roof: 'Roof terrace', ground: 'Ground floor', level: 'Level',
   available: 'Available', reserved: 'Reserved', sold: 'Sold', from: 'From', bedrooms: 'Bedrooms', bedroom: 'bedroom', bathrooms: 'Bathrooms', area: 'Area', view: 'View', price: 'Price', type: 'Type', floor: 'Floor', status: 'Status',
@@ -15,6 +15,8 @@ const en = {
   plan: 'Floor plan', maid: 'Maid room', balconies: 'Balconies', sampleNote: 'Prices and availability shown are sample data until the sales system is connected.',
   walkHint: 'Use the arrows or WASD to walk · drag to look', walkHintTouch: 'Use the joystick to walk · drag to look', loading: 'Preparing the residence', compareEmpty: 'Choose up to three residences to compare.', favEmpty: 'Save residences to see them here.',
   noFilm: 'The cinematic film will appear here once it is added.', north: 'N',
+  building: 'Building', shops: 'Shops', amenity: 'Gym · Prayer', groundDesc: 'Boutique shops and the residents’ lobby', roofDesc: 'Shared roof terrace', amenityDesc: 'Residents’ gym and prayer rooms',
+  homeHint: 'Choose a floor to explore its residences', walkthrough: 'Watch the walkthrough', walkthroughTitle: 'Residence walkthrough', rooms: 'Rooms', highlights: 'Highlights',
   scene: 'Scene', of: 'of', exitWalk: 'Exit walk', residences: 'Residences', availableShort: 'available', sqm: 'm²', reset: 'Reset',
   hintBuilding: 'Drag to orbit · scroll to zoom · choose a floor', hintFloor: 'Select a residence for details', mapTitle: 'Plan', tourOf: 'Residence tour',
   menu: 'Menu', explodeHint: 'Floors separated', yearsShort: 'yrs', perMonth: '/ month', residence: 'Residence', bookingTitle: 'Reserve your residence', interest: 'I am interested in',
@@ -23,8 +25,8 @@ const en = {
 };
 type Dict = typeof en;
 const ar: Dict = {
-  brand: 'كثبان ١', tagline: 'أربع وخمسون وحدة سكنية · كثبان ١',
-  heroTitle: 'عِش فوق المدينة', heroSub: 'تسعة طوابق من الشقق المشرقة، ومحلات راقية في الطابق الأرضي، وسطح مشترك للسكان.',
+  brand: 'كثبان ١', tagline: 'شقق سكنية · مسقط',
+  heroTitle: 'كثبان ١', heroSub: 'ثمانٍ وأربعون شقة فوق محلات راقية، مع نادٍ رياضي خاص ومصلى وسطح للسكان.',
   explore: 'استكشف الشقق', film: 'شاهد الفيلم', tourBuilding: 'جولة في المبنى', availability: 'الوحدات المتاحة', favorites: 'المفضلة', compare: 'المقارنة', contact: 'استفسار',
   settings: 'العرض', skipIntro: 'تخطي المقدمة', whole: 'المبنى كاملاً', roof: 'السطح', ground: 'الطابق الأرضي', level: 'الطابق',
   available: 'متاحة', reserved: 'محجوزة', sold: 'مباعة', from: 'ابتداءً من', bedrooms: 'غرف النوم', bedroom: 'غرفة نوم', bathrooms: 'دورات المياه', area: 'المساحة', view: 'الإطلالة', price: 'السعر', type: 'النموذج', floor: 'الطابق', status: 'الحالة',
@@ -37,6 +39,8 @@ const ar: Dict = {
   plan: 'المخطط', maid: 'غرفة خادمة', balconies: 'الشرفات', sampleNote: 'الأسعار والتوفر المعروضة بيانات تجريبية إلى حين ربط نظام المبيعات.',
   walkHint: 'استخدم الأسهم أو WASD للمشي واسحب للنظر', walkHintTouch: 'استخدم عصا التحكم للمشي واسحب للنظر', loading: 'جارٍ تجهيز المشروع', compareEmpty: 'اختر حتى ثلاث وحدات للمقارنة.', favEmpty: 'احفظ الوحدات لتظهر هنا.',
   noFilm: 'سيظهر الفيلم السينمائي هنا بعد إضافته.', north: 'ش',
+  building: 'المبنى', shops: 'محلات', amenity: 'نادي · مصلى', groundDesc: 'محلات راقية وبهو السكان', roofDesc: 'سطح مشترك للسكان', amenityDesc: 'نادي رياضي ومصلى للسكان',
+  homeHint: 'اختر طابقاً لاستكشاف شققه', walkthrough: 'شاهد جولة الشقة', walkthroughTitle: 'جولة داخل الشقة', rooms: 'الغرف', highlights: 'المميزات',
   scene: 'المشهد', of: 'من', exitWalk: 'إنهاء التجوّل', residences: 'الوحدات', availableShort: 'متاحة', sqm: 'م²', reset: 'إعادة',
   hintBuilding: 'اسحب للدوران · مرّر للتكبير · اختر طابقاً', hintFloor: 'اختر وحدة لعرض تفاصيلها', mapTitle: 'المخطط', tourOf: 'جولة الوحدة',
   menu: 'القائمة', explodeHint: 'الطوابق منفصلة', yearsShort: 'سنة', perMonth: '/ شهرياً', residence: 'الوحدة', bookingTitle: 'احجز وحدتك', interest: 'أرغب في الوحدة',

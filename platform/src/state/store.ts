@@ -6,7 +6,7 @@ import type { TimeOfDay, ViewMode } from '@/lib/runtime';
 
 export type Quality = 'low' | 'medium' | 'high' | 'ultra';
 export type Lang = 'en' | 'ar';
-export type Panel = null | 'availability' | 'compare' | 'favorites' | 'booking' | 'settings' | 'film' | 'calculator';
+export type Panel = null | 'availability' | 'compare' | 'favorites' | 'booking' | 'settings' | 'tour' | 'calculator';
 
 interface TourState { kind: 'building' | 'unit'; unitId?: string; playing: boolean; speed: number; seg: number; segCount: number; progress: number; restartToken: number; skipToken: number }
 interface State {
@@ -24,8 +24,8 @@ const load = <T,>(k: string, d: T): T => { try { const v = typeof window !== 'un
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage optional */ } };
 
 export const useStore = create<State>((set, get) => ({
-  lang: 'en', style: 'scandi', time: 'day', quality: 'high', ultra4k: false, showFps: false,
-  mode: 'intro', focus: -1, exploded: false,
+  lang: 'en', style: 'luxury', time: 'day', quality: 'high', ultra4k: false, showFps: false,
+  mode: 'explore', focus: -1, exploded: false,
   units: [], selected: null, hovered: null, hoverLevel: null,
   favorites: [], compare: [], panel: null, bookingUnit: null,
   tour: null, caption: null, fps: { avg: 0, low: 0 }, walkLevel: 1, ready: false, loadMsg: '', loadPct: 0, toast: null,

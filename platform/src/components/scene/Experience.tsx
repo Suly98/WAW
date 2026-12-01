@@ -15,7 +15,7 @@ const DPR: Record<Quality, [number, number]> = { low: [0.6, 0.85], medium: [0.75
 
 /** The WebGL canvas: quality tier decides resolution range, shadows and post-processing. */
 export default function Experience() {
-  const quality = useStore(s => s.quality), ultra4k = useStore(s => s.ultra4k);
+  const quality = useStore(s => s.quality), ultra4k = useStore(s => s.ultra4k), focus = useStore(s => s.focus), ready = useStore(s => s.ready);
   const [range, setRange] = useState<[number, number]>(DPR[quality]);
   const [dpr, setDpr] = useState(1);
   useEffect(() => {
@@ -29,9 +29,10 @@ export default function Experience() {
   return (
     <Canvas
       className="scene"
+      frameloop={ready && focus < 0 ? 'never' : 'always'}   // the home screen is film: no 3D work, no battery drain
       dpr={dpr}
       shadows={quality === 'low' ? false : { type: THREE.PCFSoftShadowMap }}
-      camera={{ fov: 45, near: 0.3, far: 9000, position: [-150, 95, 120] }}
+      camera={{ fov: 36, near: 0.3, far: 600, position: [26, 62, 34] }}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: false }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;

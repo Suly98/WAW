@@ -1,0 +1,138 @@
+{
+ "A": {
+  "video": "/media/tours/A.mp4",
+  "poster": "/media/tours/A-living.jpg",
+  "rooms": [
+   {
+    "key": "Living & dining",
+    "src": "/media/tours/A-living.jpg"
+   },
+   {
+    "key": "Kitchen",
+    "src": "/media/tours/A-kitchen.jpg"
+   },
+   {
+    "key": "Bedroom",
+    "src": "/media/tours/A-bedroom.jpg"
+   },
+   {
+    "key": "Bathroom",
+    "src": "/media/tours/A-bathroom.jpg"
+   }
+  ]
+ },
+ "B": {
+  "video": "/media/tours/B.mp4",
+  "poster": "/media/tours/B-living.jpg",
+  "rooms": [
+   {
+    "key": "Living & dining",
+    "src": "/media/tours/B-living.jpg"
+   },
+   {
+    "key": "Kitchen",
+    "src": "/media/tours/B-kitchen.jpg"
+   },
+   {
+    "key": "Bedroom",
+    "src": "/media/tours/B-bedroom.jpg"
+   },
+   {
+    "key": "Bathroom",
+    "src": "/media/tours/B-bathroom.jpg"
+   }
+  ]
+ },
+ "C": {
+  "video": "/media/tours/C.mp4",
+  "poster": "/media/tours/C-living.jpg",
+  "rooms": [
+   {
+    "key": "Living & dining",
+    "src": "/media/tours/C-living.jpg"
+   },
+   {
+    "key": "Kitchen",
+    "src": "/media/tours/C-kitchen.jpg"
+   },
+   {
+    "key": "Bedroom",
+    "src": "/media/tours/C-bedroom.jpg"
+   },
+   {
+    "key": "Bedroom 2",
+    "src": "/media/tours/C-bedroom2.jpg"
+   },
+   {
+    "key": "Bathroom",
+    "src": "/media/tours/C-bathroom.jpg"
+   }
+  ]
+ },
+ "D": {
+  "video": "/media/tours/D.mp4",
+  "poster": "/media/tours/D-living.jpg",
+  "rooms": [
+   {
+    "key": "Living & dining",
+    "src": "/media/tours/D-living.jpg"
+   },
+   {
+    "key": "Kitchen",
+    "src": "/media/tours/D-kitchen.jpg"
+   },
+   {
+    "key": "Bedroom",
+    "src": "/media/tours/D-bedroom.jpg"
+   },
+   {
+    "key": "Bathroom",
+    "src": "/media/tours/D-bathroom.jpg"
+   }
+  ]
+ },
+ "E": {
+  "video": "/media/tours/E.mp4",
+  "poster": "/media/tours/E-living.jpg",
+  "rooms": [
+   {
+    "key": "Living & dining",
+    "src": "/media/tours/E-living.jpg"
+   },
+   {
+    "key": "Kitchen",
+    "src": "/media/tours/E-kitchen.jpg"
+   },
+   {
+    "key": "Bedroom",
+    "src": "/media/tours/E-bedroom.jpg"
+   },
+   {
+    "key": "Bathroom",
+    "src": "/media/tours/E-bathroom.jpg"
+   }
+  ]
+ },
+ "F": {
+  "video": "/media/tours/F.mp4",
+  "poster": "/media/tours/F-living.jpg",
+  "rooms": [
+   {
+    "key": "Living & dining",
+    "src": "/media/tours/F-living.jpg"
+   },
+   {
+    "key": "Kitchen",
+    "src": "/media/tours/F-kitchen.jpg"
+   },
+   {
+    "key": "Bedroom",
+    "src": "/media/tours/F-bedroom.jpg"
+   },
+   {
+    "key": "Bathroom",
+    "src": "/media/tours/F-bathroom.jpg"
+   }
+  ]
+ }
+}

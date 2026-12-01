@@ -23,7 +23,7 @@ export class Runtime {
   private hi: Batch; private hiPend: Batch;
   private hiLevel = -2; private hiStyle = '';
   private offsetTarget: number[]; private isoTarget = 0;
-  style: StyleKey = 'scandi';
+  style: StyleKey = 'luxury';
   focus = 9;                 // -1 = whole building
   mode: ViewMode = 'intro';
   detail = true;
@@ -150,7 +150,7 @@ export class Runtime {
 
   setFocus(lv: number, animate = true) {
     const prev = this.focus; this.focus = lv;
-    if (animate && this.mode === 'explore' && prev !== lv && lv >= 0 && !this.exploded) {
+    if (false as boolean && animate && this.mode === 'explore' && prev !== lv && lv >= 0 && !this.exploded) {
       // lift-off: the floors above the chosen one rise away, then the cutaway settles
       this.liftLevel = lv; this.liftT = 1;
       cutPlane.constant = 1e6;
@@ -176,11 +176,12 @@ export class Runtime {
       cutPlane.constant = 1e6;
       const k = lv <= 0 ? -1 : Math.min(c.ROOF, lv + 1);   // ground level can step outside and look up: draw the whole tower
       batches.forEach(b => b.setCut(k)); c.pend.group.visible = this.hiPend.group.visible = true;
-      c.fac.group.visible = true; c.facade.visible = true;
+      c.fac.group.visible = true; c.facade.visible = true; SHARED.uSolo.value = -1;
     } else {
       cutPlane.constant = lv < 0 ? 1e6 : this.project.levels[lv].y + (lv === 0 ? 2.6 : lv === c.ROOF ? 4.6 : H.cutAbove);
       batches.forEach(b => b.setCut(lv)); c.pend.group.visible = this.hiPend.group.visible = false;
-      c.fac.group.visible = true; c.facade.visible = true;
+      c.fac.group.visible = false; c.facade.visible = false; c.site.visible = false;
+      SHARED.uSolo.value = lv;   // the chosen floor floats alone, like an architectural model
     }
   }
 
@@ -206,7 +207,7 @@ export class Runtime {
       if (Math.abs(d) > 0.001) { v.y += d * Math.min(1, dt * 3.2); moving = true; } else v.y = this.offsetTarget[i];
     }
     const sep = this.offsetTarget.some(t => t > 0) || moving;
-    if (this.liftT === 0) { this.ctx.fac.group.visible = !sep; this.ctx.facade.visible = !sep; }
+void sep;
     return moving;
   }
 

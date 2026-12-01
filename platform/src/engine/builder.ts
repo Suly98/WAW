@@ -21,6 +21,9 @@ export function furnRects(list: FurnitureItem[]): [number, number, number, numbe
   });
 }
 
+/** Plan parts of a typical-range level (amenity floors may differ). */
+export const planOf = (P: ProjectDefinition, lv: number): PlanPart[] => P.levelPlan?.(lv) ?? P.typical;
+
 /** Recessed ceiling lights in every habitable room. */
 function downlights(ctx: EngineContext, rooms: Room[], lv: number, ceilY: number) {
   for (const r of rooms) {
@@ -55,7 +58,7 @@ export function buildArchitecture(project: ProjectDefinition, hooks: ProjectHook
   // typical floors
   for (let lv = 1; lv < ctx.ROOF; lv++) {
     const y = ctx.levels[lv].y;
-    buildLevel(ctx, lv, project.typical, doors);
+    buildLevel(ctx, lv, planOf(project, lv), doors);
     for (const [x0, x1, z0, z1] of project.slabRects(lv)) { ctx.box(ctx.arch, 'slab', x0, x1, y - H.slab, y, z0, z1, lv); ctx.addFloor('ceiling', x0, x1, z0, z1, y + H.wallH - 0.004, lv, true); }
     for (const st of project.stairs) buildStair(ctx, st, lv, H.floorToFloor, 1);
   }
@@ -72,7 +75,7 @@ export function buildArchitecture(project: ProjectDefinition, hooks: ProjectHook
 export function buildFurnitureLight(ctx: EngineContext, style: string, mark: boolean) {
   ctx.lamps.length = 0; ctx.lamps.push(...ctx.archLamps);
   const P = ctx.project;
-  for (let lv = 1; lv < ctx.ROOF; lv++) for (const part of P.typical) for (const it of part.furn) placeItem(ctx, it, lv, style, ctx.furn, ctx.pend, { mark });
+  for (let lv = 1; lv < ctx.ROOF; lv++) for (const part of planOf(P, lv)) for (const it of part.furn) placeItem(ctx, it, lv, style, ctx.furn, ctx.pend, { mark });
   for (const it of P.ground.furn) placeItem(ctx, it, 0, style, ctx.furn, ctx.pend, { mark });
   for (const it of P.roof.furn) placeItem(ctx, it, ctx.ROOF, style, ctx.furn, ctx.pend, { mark });
 }
@@ -80,7 +83,7 @@ export function buildFurnitureLight(ctx: EngineContext, style: string, mark: boo
 /** Detailed GLB furniture for one floor (rebuilt when the focus floor changes). */
 export function furnitureItemsFor(ctx: EngineContext, lv: number): FurnitureItem[] {
   const P = ctx.project;
-  return lv === 0 ? P.ground.furn : lv === ctx.ROOF ? P.roof.furn : P.typical.flatMap(p => p.furn);
+  return lv === 0 ? P.ground.furn : lv === ctx.ROOF ? P.roof.furn : planOf(P, lv).flatMap(p => p.furn);
 }
 
 /** Merged floor/ceiling meshes (one per finish), carrying the level attribute. */

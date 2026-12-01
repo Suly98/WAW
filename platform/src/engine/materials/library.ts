@@ -26,6 +26,7 @@ export const FIXED: Record<string, MatDef> = {
   carGlass: { c: '#1d2328', r: 0.05, m: 0.4, env: 'out' }, tyre: { c: '#1b1b1b', r: 0.85, env: 'out' }, mannequin: { c: '#e9e4dc', r: 0.45 },
   black: { c: '#1a1a1a', r: 0.55 }, white: { c: '#f7f7f5', r: 0.55 }, downlight: { c: '#fffaf0', r: 0.6, e: '#fff1dc', ei: 0.15 },
   bollard: { c: '#2d2f31', r: 0.45, m: 0.6, env: 'out' },
+  gymFloor: { c: '#4a4d51', r: 0.75, tex: 'concrete', rep: [0.6, 0.6], nrm: 0.4 }, prayCarpet: { c: '#7a3138', r: 1, tex: 'velvet', rep: [3, 3] }, carpetLine: { c: '#c9a86a', r: 0.9 },
   // --- site ---
   sand: { c: '#f1e9df', r: 1, tex: 'sand', nrm: 0.8, env: 'out', vc: true, site: true }, mountain: { c: '#b79f86', r: 1, env: 'out', vc: true, site: true },
   gravel: { c: '#ffffff', r: 1, tex: 'gravel', env: 'out', site: true }, kerb: { c: '#cfcac0', r: 0.9, tex: 'concrete', rep: [0.5, 0.5], env: 'out', site: true },
@@ -120,12 +121,13 @@ export const SHARED = {
   uIsoRect: { value: new THREE.Vector4(0, 0, 0, 0) },
   uIsoLevel: { value: -1 },
   uIsoAmount: { value: 0 },
-  uHideLod: { value: -1 },     // level whose light furniture is replaced by the detailed set
+  uHideLod: { value: -1 },
+  uSolo: { value: -1 },        // when >= 0 only this level is drawn (floating floor-plate view)     // level whose light furniture is replaced by the detailed set
   uLevelY: { value: new Array(MAX_LEVELS).fill(0) }, uLevelH: { value: new Array(MAX_LEVELS).fill(2.75) }   // floor height and clear height per level (wall shading)
 };
 export const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6);
 
-const NO_SECTION = new Set(['floorWood', 'floorTile', 'corridor', 'deck', 'shopFloor', 'lobbyFloor', 'ceiling', 'grass', 'asphalt', 'pavement', 'leaf', 'leaf2', 'palm', 'treeLeaf', 'treeLeaf2', 'led', 'shopLight', 'downlight', 'sign', 'shade', 'roadMark']);
+const NO_SECTION = new Set(['gymFloor', 'prayCarpet', 'floorWood', 'floorTile', 'corridor', 'deck', 'shopFloor', 'lobbyFloor', 'ceiling', 'grass', 'asphalt', 'pavement', 'leaf', 'leaf2', 'palm', 'treeLeaf', 'treeLeaf2', 'led', 'shopLight', 'downlight', 'sign', 'shade', 'roadMark']);
 
 const WALL_AO = new Set(['wallInt']);
 function patch(key: string, m: THREE.Material, site = false) {
@@ -135,7 +137,7 @@ function patch(key: string, m: THREE.Material, site = false) {
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, SHARED);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>\nattribute float aLevel;\nattribute float aLod;\nuniform float uHideLod;\nuniform vec3 uLevelOffset[${MAX_LEVELS}];\nvarying vec3 vBasePos;\nvarying float vLevel;`)
+      .replace('#include <common>', `#include <common>\nattribute float aLevel;\nattribute float aLod;\nuniform float uHideLod;\nuniform float uSolo;\nuniform vec3 uLevelOffset[${MAX_LEVELS}];\nvarying vec3 vBasePos;\nvarying float vLevel;`)
       .replace('#include <project_vertex>', `vec4 mvPosition = vec4( transformed, 1.0 );
 #ifdef USE_INSTANCING
 mvPosition = instanceMatrix * mvPosition;
@@ -144,7 +146,7 @@ vec4 wPos = modelMatrix * mvPosition; vBasePos = wPos.xyz; vLevel = aLevel;
 wPos.xyz += uLevelOffset[int(aLevel + 0.5)];
 mvPosition = viewMatrix * wPos;
 gl_Position = projectionMatrix * mvPosition;
-if (aLod > 0.5 && abs(aLevel - uHideLod) < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);`);
+if ((aLod > 0.5 && abs(aLevel - uHideLod) < 0.5) || (uSolo > -0.5 && abs(aLevel - uSolo) > 0.5)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform vec4 uIsoRect;\nuniform float uIsoLevel;\nuniform float uIsoAmount;\nuniform float uLevelY[${MAX_LEVELS}];\nuniform float uLevelH[${MAX_LEVELS}];\nvarying vec3 vBasePos;\nvarying float vLevel;`)
       .replace('#include <clipping_planes_fragment>', section ? '#include <clipping_planes_fragment>\n\tif (!gl_FrontFacing) { gl_FragColor = vec4(0.63, 0.605, 0.57, 1.0); return; }' : '#include <clipping_planes_fragment>')
@@ -179,10 +181,10 @@ function tex(file: string, srgb: boolean, rep?: [number, number], clampEdge = fa
 export class MaterialLibrary {
   readonly mats: Record<string, THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial | THREE.MeshBasicMaterial> = {};
   readonly envSide: Record<string, 'in' | 'out'> = {};
-  style: StyleKey = 'scandi';
+  style: StyleKey = 'luxury';
   constructor(private quality: { physical: boolean } = { physical: true }) {
     for (const [k, d] of Object.entries(FIXED)) this.create(k, d);
-    for (const [k, d] of Object.entries(STYLES.scandi.mats)) this.create(k, d);
+    for (const [k, d] of Object.entries(STYLES.luxury.mats)) this.create(k, d);
   }
   private create(key: string, d: MatDef) {
     let m: any;
@@ -196,7 +198,7 @@ export class MaterialLibrary {
       if (d.glass) { m.transparent = true; m.opacity = d.o ?? 0.25; m.depthWrite = false; }
     }
     if (!d.site) m.clippingPlanes = [cutPlane];
-    if (key !== 'blob') patch(key, m, !!d.site);
+    patch(key, m, key === 'blob' || !!d.site);
     this.envSide[key] = d.env ?? 'in';
     this.mats[key] = m;
   }

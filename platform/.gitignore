@@ -6,3 +6,4 @@ data/leads.jsonl
 tests/shots/
 data/
 .cache
+media-src

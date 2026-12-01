@@ -17,7 +17,7 @@ export function Hotspots() {
   const rt = getRuntime();
   const group = useRef<THREE.Group>(null!);
   const geo = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
-  if (!rt || mode !== 'explore') return null;
+  if (!rt || mode !== 'explore' || focus < 0) return null;
   const c = rt.ctx, P = rt.project, set = useStore.getState().set;
   const stop = (e: ThreeEvent<PointerEvent | MouseEvent>) => { e.stopPropagation(); };
 
