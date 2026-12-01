@@ -5,6 +5,7 @@ import { flatName, levelLabel, num, roomName, t } from '@/i18n';
 import { tower } from '@/projects/residential-tower';
 import { STYLES } from '@/engine/materials/library';
 import { bus } from '@/lib/bus';
+import { HERO_IMAGE } from '@/config/media';
 
 const ROOF = tower.levels.length - 1;
 const isTouch = () => typeof window !== 'undefined' && (('ontouchstart' in window) || navigator.maxTouchPoints > 0);
@@ -159,7 +160,7 @@ export function Loader() {
   useEffect(() => { if (ready) { const id = setTimeout(() => setGone(true), 900); return () => clearTimeout(id); } }, [ready]);
   if (gone) return null;
   return (
-    <div className={`loader ${ready ? 'done' : ''}`} data-testid="loader">
+    <div className={`loader ${ready ? 'done' : ''}`} data-testid="loader" style={{ backgroundImage: `linear-gradient(rgba(10,11,14,.35), rgba(10,11,14,.72)), url(${HERO_IMAGE})` }}>
       <div className="mark">◆</div><h2>{t(lang, 'brand')}</h2>
       <div className="bar"><i style={{ width: `${Math.round(pct * 100)}%` }} /></div>
       <p>{msg === 'lighting' ? t(lang, 'loadingLighting') : msg === 'structure' ? t(lang, 'loadingStructure') : t(lang, 'loading')}</p>

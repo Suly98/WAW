@@ -54,7 +54,7 @@ const ROOM_AR: Record<string, string> = {
   'Service passage': 'ممر الخدمات', 'Garbage room': 'غرفة النفايات', 'Male WC': 'دورة مياه الرجال', 'Female / accessible WC': 'دورة مياه النساء وذوي الإعاقة', Outside: 'خارج المبنى'
 };
 export const roomName = (lang: Lang, n: string) => (lang === 'ar' ? ROOM_AR[n] ?? n.replace(/^Shop (\d+)/, 'محل $1') : n);
-export const flatName = (lang: Lang, n: string) => (lang === 'ar' ? n.replace('Flat', 'شقة') : n);
+export const flatName = (lang: Lang, n: string) => (lang === 'ar' ? n.replace(/Flat 0?(\d+)/, (_m, d) => 'شقة ' + new Intl.NumberFormat('ar-SA').format(+d)) : n);
 export const viewName = (lang: Lang, v: string) => lang === 'ar' ? ({ 'south-east': 'جنوب شرقية', east: 'شرقية', 'north-east': 'شمال شرقية', 'north-west': 'شمال غربية', west: 'غربية', 'south-west': 'جنوب غربية' } as Record<string, string>)[v] ?? v : v.replace('-', ' ');
 export const num = (lang: Lang, n: number, d = 0) => new Intl.NumberFormat(lang === 'ar' ? 'ar-SA' : 'en-US', { maximumFractionDigits: d, minimumFractionDigits: d }).format(n);
 export const money = (lang: Lang, n: number, cur = 'SAR') => new Intl.NumberFormat(lang === 'ar' ? 'ar-SA' : 'en-US', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n);

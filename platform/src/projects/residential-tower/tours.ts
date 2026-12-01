@@ -31,6 +31,7 @@ const TEMPLATES: Record<string, number[][][]> = {
 };
 export function apartmentTour(unit: Unit): TourStop[] {
   const [ex, ez] = unit.entrance;
-  const approach: TourStop = { lv: unit.level, speed: 0.9, pts: [[9.6, E, ez > 11 ? ez - 2.2 : ez + 2.2, ex, E, ez], [9.6, E, ez, ex, E, ez]] };
+  const into = ex > 9.6 ? 3 : -3;   // look through the front door into the residence, not down the corridor
+  const approach: TourStop = { lv: unit.level, speed: 0.9, pts: [[9.6, E, ez > 11 ? ez - 1.6 : ez + 1.6, ex + into, E, ez], [9.6, E, ez > 11 ? ez - 0.5 : ez + 0.5, ex + into, E, ez], [9.6, E, ez, ex + into, E, ez]] };
   return [approach, ...TEMPLATES[unit.flat].map(pts => ({ lv: unit.level, speed: 0.9, pts }))];
 }

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { tower } from '@/projects/residential-tower';
 import type { PlanPart, Room, Unit, WallLike } from '@/engine/types';
 import { useStore } from '@/state/store';
-import { roomName, t } from '@/i18n';
+import { num, roomName, t } from '@/i18n';
 import { bus } from '@/lib/bus';
 import { getRuntime } from '@/lib/runtime';
 import { STATUS_COLOR } from '@/components/scene/Hotspots';
@@ -81,7 +81,7 @@ export function MiniMap() {
   const levelUnits = shownLv >= 1 && shownLv < tower.levels.length - 1 ? units.filter(u => u.level === shownLv) : [];
   return (
     <div className={`minimap ${tourS ? 'touring' : ''}`} aria-label={t(lang, 'minimap')}>
-      <div className="mm-head"><span>{t(lang, 'mapTitle')}</span><b>{shownLv === 0 ? t(lang, 'ground') : shownLv === tower.levels.length - 1 ? t(lang, 'roof') : `${t(lang, 'level')} ${shownLv}`}</b></div>
+      <div className="mm-head"><span>{t(lang, 'mapTitle')}</span><b>{shownLv === 0 ? t(lang, 'ground') : shownLv === tower.levels.length - 1 ? t(lang, 'roof') : `${t(lang, 'level')} ${num(lang, shownLv)}`}</b></div>
       <svg ref={svg} viewBox={`${-pad} ${-pad} ${W + pad * 2} ${D + pad * 2}`} onClick={onClick}>
         {rooms.map((r, i) => <rect key={i} x={r.x0} y={r.z0} width={r.x1 - r.x0} height={r.z1 - r.z0} fill={FILL[r.fl || ''] || '#f1ede6'} opacity={0.9} />)}
         {levelUnits.map(u => <rect key={u.id} x={u.rect[0]} y={u.rect[2]} width={u.rect[1] - u.rect[0]} height={u.rect[3] - u.rect[2]} fill={STATUS_COLOR[u.status]} opacity={selected === u.id ? 0.5 : 0.2} className="mm-unit" />)}

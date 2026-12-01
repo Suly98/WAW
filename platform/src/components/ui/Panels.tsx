@@ -4,7 +4,7 @@ import { useStore, persist, type Quality } from '@/state/store';
 import { flatName, levelLabel, money, num, t, viewName } from '@/i18n';
 import { tower } from '@/projects/residential-tower';
 import { STYLES, type StyleKey } from '@/engine/materials/library';
-import { FILMS } from '@/config/media';
+import { FILMS, GALLERY } from '@/config/media';
 import { whatsappLink } from './UnitDrawer';
 import type { Unit } from '@/engine/types';
 
@@ -147,9 +147,14 @@ export function Settings() {
 export function Film() {
   const lang = useStore(s => s.lang);
   const film = FILMS.find(f => f.src);
+  const [zoom, setZoom] = useState<string | null>(null);
   return (
     <Sheet title={film ? (lang === 'ar' ? film.titleAr : film.title) : t(lang, 'film')} wide testid="film">
-      {film ? <video className="film" src={film.src} poster={film.poster} controls autoPlay playsInline /> : <p className="empty">{t(lang, 'noFilm')}</p>}
+      {film ? <video className="film" src={film.src} poster={film.poster} controls playsInline loop preload="metadata" /> : <p className="empty">{t(lang, 'noFilm')}</p>}
+      <div className="gallery">
+        {GALLERY.map(g => <button key={g.src} onClick={() => setZoom(g.src)} aria-label={lang === 'ar' ? g.titleAr : g.title}><img src={g.src} alt={lang === 'ar' ? g.titleAr : g.title} loading="lazy" /><span>{lang === 'ar' ? g.titleAr : g.title}</span></button>)}
+      </div>
+      {zoom && <div className="lightbox" onClick={() => setZoom(null)} role="dialog"><img src={zoom} alt="" /></div>}
     </Sheet>
   );
 }
