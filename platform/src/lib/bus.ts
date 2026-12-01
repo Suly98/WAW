@@ -2,7 +2,7 @@
 export const bus = {
   joy: { x: 0, z: 0 },
   cam: { x: 0, z: 0, yaw: 0, lv: -1 },
-  teleport: null as null | { lv: number; x: number; z: number; yaw?: number },
+  teleport: null as null | { lv: number; x: number; z: number; yaw?: number; pitch?: number },
   flyToken: 0
 };
 let fadeEl: HTMLElement | null = null;

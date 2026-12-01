@@ -52,7 +52,7 @@ export class EngineContext {
   constructor(public project: ProjectDefinition) {
     this.W = project.footprint.W; this.D = project.footprint.D;
     this.levels = project.levels; this.ROOF = project.levels.length - 1;
-    const n = this.levels.length, noShadow = (m: string) => ['led', 'downlight', 'shopLight', 'blob', 'curtain', 'neighbour', 'neighbourGlass', 'roadMark'].includes(m);
+    const n = this.levels.length, noShadow = (m: string) => ['led', 'downlight', 'shopLight', 'blob', 'curtain', 'roadMark', 'roadMarkY', 'scrub', 'headlight', 'tailLight'].includes(m);
     this.arch = new Batch('architecture', n, noShadow);
     this.furn = new Batch('furniture', n, noShadow, true);
     this.pend = new Batch('pendants', n, noShadow);

@@ -1,0 +1,20 @@
+{
+  "day": {
+    "source": "qwantani_puresky",
+    "azimuth": 40,
+    "elevation": 27.9,
+    "measuredAzimuth": 54
+  },
+  "sunset": {
+    "source": "qwantani_sunset_puresky",
+    "azimuth": -68,
+    "elevation": 6.2,
+    "measuredAzimuth": 54
+  },
+  "night": {
+    "source": "qwantani_night_puresky",
+    "azimuth": 146,
+    "elevation": 0.5,
+    "measuredAzimuth": 44.8
+  }
+}

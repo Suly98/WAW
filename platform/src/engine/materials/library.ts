@@ -4,6 +4,8 @@ import * as THREE from 'three';
 export interface MatDef {
   c: string; r?: number; m?: number; tex?: string; rep?: [number, number]; nrm?: number; e?: string; ei?: number;
   glass?: boolean; o?: number; alpha?: string; ds?: boolean; clear?: number; env?: 'in' | 'out';
+  /** vc: vertex colours · site: scenery outside the building (never cut by the dollhouse section) */
+  vc?: boolean; site?: boolean;
 }
 export type StyleKey = 'scandi' | 'luxury' | 'family';
 export interface StyleDef { name: string; nameAr: string; mats: Record<string, MatDef>; light: { lamp: string; lampI: number; exposure: number } }
@@ -23,9 +25,24 @@ export const FIXED: Record<string, MatDef> = {
   shopLight: { c: '#fff4dc', r: 1, e: '#ffe9c4', ei: 0.9 }, carBody: { c: '#5a6f8c', r: 0.22, m: 0.6, clear: 1, env: 'out' }, carBody2: { c: '#c9c7c2', r: 0.22, m: 0.6, clear: 1, env: 'out' },
   carGlass: { c: '#1d2328', r: 0.05, m: 0.4, env: 'out' }, tyre: { c: '#1b1b1b', r: 0.85, env: 'out' }, mannequin: { c: '#e9e4dc', r: 0.45 },
   black: { c: '#1a1a1a', r: 0.55 }, white: { c: '#f7f7f5', r: 0.55 }, downlight: { c: '#fffaf0', r: 0.6, e: '#fff1dc', ei: 0.15 },
-  bollard: { c: '#2d2f31', r: 0.45, m: 0.6, env: 'out' }, neighbour: { c: '#d8d2c8', r: 0.8, tex: 'concrete', rep: [6, 6], env: 'out' },
-  neighbourGlass: { c: '#5c6e7c', r: 0.08, m: 0.5, env: 'out' }
+  bollard: { c: '#2d2f31', r: 0.45, m: 0.6, env: 'out' },
+  // --- site ---
+  sand: { c: '#f1e9df', r: 1, tex: 'sand', nrm: 0.8, env: 'out', vc: true, site: true }, mountain: { c: '#b79f86', r: 1, env: 'out', vc: true, site: true },
+  gravel: { c: '#ffffff', r: 1, tex: 'gravel', env: 'out', site: true }, kerb: { c: '#cfcac0', r: 0.9, tex: 'concrete', rep: [0.5, 0.5], env: 'out', site: true },
+  roadMarkY: { c: '#d9b23c', r: 0.75, env: 'out', site: true },
+  villaA: { c: '#f4efe6', r: 0.9, tex: 'stucco', rep: [0.35, 0.35], nrm: 0.6, env: 'out', site: true }, villaB: { c: '#ead9bd', r: 0.9, tex: 'stucco', rep: [0.35, 0.35], nrm: 0.6, env: 'out', site: true },
+  villaC: { c: '#dcc4a2', r: 0.9, tex: 'stucco', rep: [0.35, 0.35], nrm: 0.6, env: 'out', site: true }, villaTrim: { c: '#b79c7b', r: 0.85, tex: 'stucco', rep: [0.4, 0.4], env: 'out', site: true },
+  villaRoof: { c: '#b9b2a6', r: 0.95, tex: 'concrete', rep: [0.3, 0.3], env: 'out', site: true }, wallBoundary: { c: '#efe6d6', r: 0.9, tex: 'stucco', rep: [0.4, 0.4], nrm: 0.6, env: 'out', site: true },
+  winDark: { c: '#1f2a33', r: 0.06, m: 0.7, env: 'out', site: true }, winFrame: { c: '#4a4037', r: 0.6, env: 'out', site: true }, gate: { c: '#5a4634', r: 0.5, m: 0.3, env: 'out', site: true },
+  tank: { c: '#f1f0ec', r: 0.5, env: 'out', site: true }, dome: { c: '#f6f2ea', r: 0.35, env: 'out', site: true }, domeGold: { c: '#c9a24e', r: 0.3, m: 1, env: 'out', site: true },
+  bark: { c: '#7d6a55', r: 1, tex: 'cladding', rep: [1, 3], nrm: 1.5, env: 'out', site: true }, bark2: { c: '#6a5947', r: 1, tex: 'cladding', rep: [1, 3], nrm: 1.5, env: 'out', site: true },
+  palm2: { c: '#7f9a4c', r: 0.75, alpha: 'frond', ds: true, env: 'out', site: true }, scrub: { c: '#8b8f5c', r: 0.9, alpha: 'leaf', ds: true, env: 'out', site: true }, dates: { c: '#b0792e', r: 0.7, env: 'out', site: true },
+  carWhite: { c: '#eef0f1', r: 0.25, m: 0.3, clear: 1, env: 'out', site: true }, carSilver: { c: '#aeb3b8', r: 0.25, m: 0.8, clear: 1, env: 'out', site: true },
+  carDark: { c: '#2c3138', r: 0.25, m: 0.7, clear: 1, env: 'out', site: true }, carRed: { c: '#8e1f24', r: 0.25, m: 0.5, clear: 1, env: 'out', site: true },
+  carTrim: { c: '#17191b', r: 0.6, env: 'out', site: true }, rim: { c: '#c4c7ca', r: 0.3, m: 0.9, env: 'out', site: true },
+  headlight: { c: '#f4f6f8', r: 0.1, m: 0.2, e: '#fff6e0', ei: 0, env: 'out', site: true }, tailLight: { c: '#8f1418', r: 0.2, e: '#ff2a2a', ei: 0, env: 'out', site: true }
 };
+for (const k of ['grass', 'asphalt', 'pavement', 'roadMark', 'trunk', 'treeLeaf', 'treeLeaf2', 'palm', 'tyre', 'carGlass', 'bollard']) FIXED[k].site = true;
 
 const wood = (c: string, r = 0.5): MatDef => ({ c, r, tex: 'grain' });
 const cloth = (c: string, tex = 'linen', r = 0.92): MatDef => ({ c, r, tex, rep: [3, 3] });
@@ -109,8 +126,8 @@ export const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6);
 
 const NO_SECTION = new Set(['floorWood', 'floorTile', 'corridor', 'deck', 'shopFloor', 'lobbyFloor', 'ceiling', 'grass', 'asphalt', 'pavement', 'leaf', 'leaf2', 'palm', 'treeLeaf', 'treeLeaf2', 'led', 'shopLight', 'downlight', 'sign', 'shade', 'roadMark']);
 
-function patch(key: string, m: THREE.Material) {
-  const section = !NO_SECTION.has(key) && !m.transparent && m.side !== THREE.DoubleSide;
+function patch(key: string, m: THREE.Material, site = false) {
+  const section = !site && !NO_SECTION.has(key) && !m.transparent && m.side !== THREE.DoubleSide;
   if (section) m.side = THREE.DoubleSide;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, SHARED);
@@ -174,8 +191,8 @@ export class MaterialLibrary {
       this.assign(m, d);
       if (d.glass) { m.transparent = true; m.opacity = d.o ?? 0.25; m.depthWrite = false; }
     }
-    m.clippingPlanes = [cutPlane];
-    if (key !== 'blob') patch(key, m);
+    if (!d.site) m.clippingPlanes = [cutPlane];
+    if (key !== 'blob') patch(key, m, !!d.site);
     this.envSide[key] = d.env ?? 'in';
     this.mats[key] = m;
   }
@@ -187,6 +204,7 @@ export class MaterialLibrary {
     else if (d.tex) { m.map = tex(d.tex + '_a.webp', true, rep); m.normalMap = tex(d.tex + '_n.webp', false, rep); m.roughnessMap = tex(d.tex + '_r.webp', false, rep); m.alphaTest = 0; const n = d.nrm ?? 1; m.normalScale.set(n, n); }
     else { m.map = null; m.normalMap = null; m.roughnessMap = null; m.alphaTest = 0; }
     if (d.ds) m.side = THREE.DoubleSide;
+    m.vertexColors = !!d.vc;
     if ((m as any).isMeshPhysicalMaterial) (m as THREE.MeshPhysicalMaterial).clearcoat = d.clear ?? 0;
     if (d.e) { m.emissive.set(d.e); m.emissiveIntensity = d.ei ?? 0; }
     if (m.map !== prevMap || m.alphaTest !== prevAlpha) m.needsUpdate = true;

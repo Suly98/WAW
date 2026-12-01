@@ -31,7 +31,7 @@ export default function Experience() {
       className="scene"
       dpr={dpr}
       shadows={quality === 'low' ? false : { type: THREE.PCFSoftShadowMap }}
-      camera={{ fov: 45, near: 0.3, far: 2400, position: [-150, 95, 120] }}
+      camera={{ fov: 45, near: 0.3, far: 9000, position: [-150, 95, 120] }}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: false }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;

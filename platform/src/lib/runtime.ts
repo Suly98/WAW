@@ -53,7 +53,13 @@ export class Runtime {
     this.stats = { instances: bs.reduce((a, b) => a + b.instanceCount, 0), triangles: bs.reduce((a, b) => a + b.triangleCount, 0), drawBatches: bs.reduce((a, b) => a + b.meshes.length, 0) };
   }
 
-  /** PMREM environments: day IBL from the scene sky, warm interior and dark exterior for night. */
+  /**
+   * Image-based lighting. Exterior materials are lit by real HDRI skies
+   * (public/hdri, Poly Haven); interior materials by a neutral studio-room
+   * environment so floors do not mirror blue sky indoors. Simple gradients
+   * stand in until the HDR files have loaded.
+   */
+  envSunset: THREE.Texture | null = null; envRoom: THREE.Texture | null = null; envRoomWarm: THREE.Texture | null = null;
   makeEnvironments(renderer: THREE.WebGLRenderer) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const grad = (top: string, mid: string, bottom: string) => {
@@ -61,25 +67,45 @@ export class Runtime {
       for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 10; c.set(mid).lerp(new THREE.Color(y > 0 ? top : bottom), Math.abs(y)); col.push(c.r, c.g, c.b); }
       geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
       sc.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-      // soft "window" light panels so reflections read like a real room / sky
-      const panel = (x: number, y: number, z: number, w: number, h: number, col2: string) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col2, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); sc.add(m); };
-      return { sc, panel };
+      return sc;
     };
-    const day = grad('#9cc3ec', '#e6eef5', '#8f8a80'); day.panel(6, 7, 3, 6, 4, '#ffffff'); day.panel(-7, 4, -5, 5, 3, '#fff3df');
-    const warm = grad('#fff0dc', '#eec39a', '#7f6450'); warm.panel(0, 9, 0, 6, 6, '#fff4e3');
-    const night = grad('#3a4d76', '#1f293d', '#0d0e12');
-    this.envDay = pmrem.fromScene(day.sc, 0.02).texture; this.envWarm = pmrem.fromScene(warm.sc, 0.02).texture; this.envNight = pmrem.fromScene(night.sc, 0).texture;
+    this.envDay = pmrem.fromScene(grad('#9cc3ec', '#e6eef5', '#b9ad98'), 0.02).texture;
+    this.envSunset = pmrem.fromScene(grad('#7f9cc4', '#f0c9a2', '#8a7765'), 0.02).texture;
+    this.envNight = pmrem.fromScene(grad('#3a4d76', '#1f293d', '#0d0e12'), 0).texture;
+    // interior: soft-box room, neutral by day and warm at night
+    const room = (warm: boolean) => {
+      const sc = new THREE.Scene(), box = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 12), new THREE.MeshBasicMaterial({ color: warm ? '#5a4332' : '#8f8a84', side: THREE.BackSide })); sc.add(box);
+      const panel = (x: number, y: number, z: number, w: number, h: number, col: string, k: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); sc.add(m); };
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: warm ? '#3a2b20' : '#6f665c' })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.9; sc.add(floor);
+      if (warm) { panel(0, 2.95, 0, 3, 3, '#ffd9a6', 5); panel(-5.9, 0.4, 2, 2, 1.6, '#ffc98a', 3); panel(4, 0.2, -5.9, 1.6, 1.2, '#ffd3a0', 3); }
+      else { panel(5.9, 0.6, 0, 5, 3.2, '#eef4ff', 7); panel(-1, 0.6, -5.9, 4, 3, '#fff6e8', 4); panel(0, 2.95, 0, 8, 8, '#ffffff', 1.4); }
+      return sc;
+    };
+    this.envRoom = pmrem.fromScene(room(false), 0.03).texture; this.envRoomWarm = pmrem.fromScene(room(true), 0.03).texture;
+    this.envWarm = this.envRoomWarm;
     pmrem.dispose();
+    // real skies, streamed in
+    import('three/examples/jsm/loaders/RGBELoader.js').then(({ RGBELoader }) => {
+      const loader = new RGBELoader(), gen = new THREE.PMREMGenerator(renderer); let left = 3;
+      const done = () => { if (--left === 0) gen.dispose(); };
+      (['day', 'sunset', 'night'] as const).forEach(t => loader.load(`/hdri/${t}.hdr`, tex => {
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        const env = gen.fromEquirectangular(tex).texture; tex.dispose();
+        if (t === 'day') this.envDay = env; else if (t === 'sunset') this.envSunset = env; else this.envNight = env;
+        this.setTime(this.time); this.onChange?.(); done();
+      }, undefined, done));
+    });
   }
 
   setTime(t: TimeOfDay) {
     this.time = t;
+    const outEnv = t === 'night' ? this.envNight : t === 'sunset' ? this.envSunset : this.envDay, inEnv = t === 'night' ? this.envRoomWarm : this.envRoom;
+    const outI = t === 'night' ? 1.6 : t === 'sunset' ? 1.0 : 1.0, inI = t === 'night' ? 0.9 : t === 'sunset' ? 0.75 : 1.0;
     for (const [key, m] of Object.entries(this.mats.mats)) {
       if (!(m as any).isMeshStandardMaterial) continue;
-      const out = this.mats.envSide[key] === 'out', sm = m as THREE.MeshStandardMaterial;
-      const env = t === 'night' ? (out ? this.envNight : this.envWarm) : this.envDay;
+      const out = this.mats.envSide[key] === 'out', sm = m as THREE.MeshStandardMaterial, env = out ? outEnv : inEnv;
       if (sm.envMap !== env) { sm.envMap = env; sm.needsUpdate = true; }
-      sm.envMapIntensity = t === 'night' ? (out ? 0.7 : 1.0) : t === 'sunset' ? 0.7 : 0.85;
+      sm.envMapIntensity = out ? outI : inI;
     }
     const night = t === 'night', M = this.mats.mats as any;
     M.shade.emissiveIntensity = night ? 1.7 : t === 'sunset' ? 0.5 : 0;

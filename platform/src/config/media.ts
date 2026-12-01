@@ -7,4 +7,4 @@ export interface Film { id: string; title: string; titleAr: string; src: string;
 export const FILMS: Film[] = [
   { id: 'hero', title: 'The residence — film', titleAr: 'فيلم المشروع', src: process.env.NEXT_PUBLIC_FILM_URL || '' }
 ];
-export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || '966500000000';
+export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || '96872220255';

@@ -5,3 +5,4 @@ data/leads.jsonl
 *.tsbuildinfo
 tests/shots/
 data/
+.cache

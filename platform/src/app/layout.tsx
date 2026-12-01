@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Residential Tower — Residences',
-  description: 'Explore every floor and residence of the Residential Tower in 3D: availability, prices, floor plans, guided tours and reservations.'
+  title: 'Kuthban 1 | كثبان ١',
+  description: 'Explore every floor and residence of Kuthban 1 in 3D: availability, prices, floor plans, guided tours and reservations.'
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0e1013' };
 

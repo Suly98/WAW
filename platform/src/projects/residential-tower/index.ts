@@ -41,7 +41,7 @@ function sampleUnits(): Unit[] {
 
 export const tower: ProjectDefinition = {
   id: 'residential-tower',
-  name: 'Residential Tower', nameAr: 'البرج السكني',
+  name: 'Kuthban 1', nameAr: 'كثبان ١',
   currency: 'SAR',
   footprint: { W: WIDTH, D },
   heights: H,

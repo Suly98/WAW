@@ -1,7 +1,7 @@
 import type { Lang } from '@/state/store';
 
 const en = {
-  brand: 'Residential Tower', tagline: 'Fifty-four residences above a garden boulevard',
+  brand: 'Kuthban 1', tagline: 'Fifty-four residences · Kuthban 1',
   heroTitle: 'Live above the city', heroSub: 'Nine floors of light-filled residences, ground-floor boutiques and a shared roof terrace.',
   explore: 'Explore residences', film: 'Watch the film', tourBuilding: 'Building tour', availability: 'Availability', favorites: 'Favourites', compare: 'Compare', contact: 'Enquire',
   settings: 'Display', skipIntro: 'Skip intro', whole: 'Whole building', roof: 'Roof terrace', ground: 'Ground floor', level: 'Level',
@@ -23,7 +23,7 @@ const en = {
 };
 type Dict = typeof en;
 const ar: Dict = {
-  brand: 'البرج السكني', tagline: 'أربع وخمسون وحدة سكنية فوق بوليفارد أخضر',
+  brand: 'كثبان ١', tagline: 'أربع وخمسون وحدة سكنية · كثبان ١',
   heroTitle: 'عِش فوق المدينة', heroSub: 'تسعة طوابق من الشقق المشرقة، ومحلات راقية في الطابق الأرضي، وسطح مشترك للسكان.',
   explore: 'استكشف الشقق', film: 'شاهد الفيلم', tourBuilding: 'جولة في المبنى', availability: 'الوحدات المتاحة', favorites: 'المفضلة', compare: 'المقارنة', contact: 'استفسار',
   settings: 'العرض', skipIntro: 'تخطي المقدمة', whole: 'المبنى كاملاً', roof: 'السطح', ground: 'الطابق الأرضي', level: 'الطابق',

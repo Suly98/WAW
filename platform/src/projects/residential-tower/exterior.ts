@@ -6,6 +6,7 @@ import { W } from '@/engine/plan';
 import type { MaterialLibrary } from '@/engine/materials/library';
 import type { ProjectHooks } from '@/engine/builder';
 import { GF } from './plan';
+import { site } from './site';
 
 const PI = Math.PI;
 
@@ -126,70 +127,6 @@ function facade(ctx: EngineContext, mats?: MaterialLibrary) {
   }
   for (const [zA, zB, y1] of [[-0.42, -0.06, crown], [D + 0.06, D + 0.42, top + 1.05]]) for (let i = 0; i < 5; i++) { const x = 9.2 + i * 0.32; ctx.box(F, 'accent', x - 0.03, x + 0.03, l1, y1, zA, zB, 0); }
   void H;
-}
-
-/* ---------- site: streets, landscaping, vehicles, neighbours ---------- */
-function site(ctx: EngineContext, mats?: MaterialLibrary) {
-  if (!mats) return;
-  const plane = (m: string, x0: number, x1: number, z0: number, z1: number, y: number, tile: number) => {
-    const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0), uv = geo.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * (x1 - x0)) / tile, (uv.getY(i) * (z1 - z0)) / tile);
-    const p = new THREE.Mesh(geo, mats.mats[m]); p.rotation.x = -PI / 2; p.position.set(ctx.WX((x0 + x1) / 2), y, ctx.WZ((z0 + z1) / 2)); p.receiveShadow = true; ctx.site.add(p);
-  };
-  const F = ctx.fac;
-  plane('grass', -2500, 2500, -2500, 2500, 0, 6);
-  plane('pavement', -7, 28.5, -7, 29.5, 0.03, 2.4);
-  plane('asphalt', 28.5, 38.5, -160, 200, 0.05, 10); plane('asphalt', -160, 200, 29.5, 39.5, 0.06, 10);
-  plane('pavement', 26.5, 28.5, -160, 200, 0.04, 2.4); plane('pavement', -160, 200, 27.5, 29.5, 0.045, 2.4);
-  plane('pavement', 38.5, 41, -160, 200, 0.04, 2.4); plane('pavement', -160, 200, 39.5, 42, 0.045, 2.4);
-  for (let z = -150; z < 190; z += 6) ctx.box(F, 'roadMark', 33.4, 33.6, 0.06, 0.075, z, z + 3, 0);
-  for (let x = -150; x < 190; x += 6) ctx.box(F, 'roadMark', x, x + 3, 0.07, 0.085, 34.4, 34.6, 0);
-  for (let i = 0; i < 8; i++) ctx.box(F, 'roadMark', 28.9 + i * 0.55, 29.2 + i * 0.55, 0.07, 0.085, 23.5, 26.5, 0);   // zebra crossing
-  // kerbs
-  ctx.box(F, 'stair', 28.3, 28.5, 0, 0.15, -160, 200, 0); ctx.box(F, 'stair', -160, 200, 0, 0.15, 29.3, 29.5, 0);
-  const tree = (x: number, z: number, s: number, seed: number) => {
-    ctx.prim(F, 'cyl', 'trunk', x, 1.5 * s, z, 0.26 * s, 3.0 * s, 0.26 * s);
-    const r = rng(seed);
-    for (let i = 0; i < 70; i++) { // crown built from leaf cards: reads as foliage up close, cheap from afar
-      const a = r() * PI * 2, el = r() * PI * 0.8 - 0.2, rad = (1.4 + r() * 0.6) * s;
-      ctx.prim(F, 'leaf', i % 3 ? 'treeLeaf' : 'treeLeaf2', x + Math.cos(a) * Math.cos(el) * rad * 0.7, (3.6 + Math.sin(el) * 1.4) * s, z + Math.sin(a) * Math.cos(el) * rad * 0.7, 0.55 * s, 0.9 * s, 1, 0.9 + r() * 0.8, a, (r() - 0.5), 0, 'YXZ');
-    }
-    ctx.prim(F, 'sph', 'treeLeaf', x, 3.7 * s, z, 2.2 * s, 1.8 * s, 2.2 * s);
-  };
-  const palm = (x: number, z: number, h: number) => {
-    ctx.prim(F, 'cyl', 'trunk', x, h / 2, z, 0.3, h, 0.3, 0, 0, 0.03);
-    for (let k = 0; k < 6; k++) ctx.prim(F, 'cyl', 'trunk', x, h * (0.15 + k * 0.14), z, 0.36, 0.08, 0.36, 0, 0, 0.03);
-    for (let i = 0; i < 12; i++) {
-      const a = i * 2.39996, t1 = 0.75 + (i % 3) * 0.22, L1 = 1.45, t2 = t1 + 0.85;
-      ctx.prim(F, 'leaf', 'palm', x, h + 0.05, z, 0.8, L1, 1, t1, a, 0, 0, 'YXZ');
-      ctx.prim(F, 'leaf', 'palm', x + Math.sin(t1) * Math.sin(a) * L1, h + 0.05 + Math.cos(t1) * L1, z + Math.sin(t1) * Math.cos(a) * L1, 0.62, 1.5, 1, t2, a, 0, 0, 'YXZ');
-    }
-  };
-  let seed = 1;
-  for (let z = -2; z <= 24; z += 6.5) tree(-5, z, 1, seed++);
-  for (let x = 0; x <= 22; x += 7) tree(x, -5, 0.9, seed++);
-  tree(-5, 27, 1.1, seed++);
-  for (let z = -40; z < 80; z += 9) { tree(40, z, 0.95, seed++); }
-  palm(25.5, -3.5, 7.5); palm(26.8, -1.2, 6.4); palm(24.8, 1.2, 8.2); palm(25.8, 24.5, 7); palm(3.5, 27.5, 6.6);
-  for (let z = 1.5; z < 21; z += 2.2) ctx.prim(F, 'sph', 'treeLeaf', 21.2, 0.45, z, 0.9, 0.7, 0.9);
-  // street lights
-  for (let z = -30; z < 70; z += 14) { ctx.prim(F, 'cyl', 'bollard', 27.6, 3.5, z, 0.12, 7, 0.12); ctx.box(F, 'bollard', 27.6, 28.9, 6.95, 7.05, z - 0.08, z + 0.08, 0); ctx.box(F, 'led', 28.4, 28.9, 6.9, 6.94, z - 0.12, z + 0.12, 0); }
-  // vehicles: body, cabin, wheels, lights
-  const car = (x: number, z: number, ry: number, col: string) => {
-    ctx.prim(F, 'box', col, x, 0.55, z, 1.82, 0.55, 4.5, 0, ry, 0); ctx.prim(F, 'box', 'carGlass', x, 1.05, z - 0.1, 1.62, 0.5, 2.3, 0, ry, 0);
-    ctx.prim(F, 'box', col, x, 1.31, z - 0.1, 1.6, 0.04, 2.0, 0, ry, 0);
-    const c = Math.cos(ry), s = Math.sin(ry);
-    for (const [dx, dz] of [[-0.86, 1.45], [0.86, 1.45], [-0.86, -1.45], [0.86, -1.45]]) ctx.prim(F, 'cyl', 'tyre', x + dx * c + dz * s, 0.34, z - dx * s + dz * c, 0.68, 0.24, 0.68, 0, ry, PI / 2);
-    for (const dx of [-0.6, 0.6]) ctx.prim(F, 'box', 'led', x + dx * c + 2.25 * s, 0.68, z - dx * s + 2.25 * c, 0.3, 0.08, 0.03, 0, ry, 0);
-  };
-  car(31, 6, 0, 'carBody'); car(35.6, 18, PI, 'carBody2'); car(12, 34, PI / 2, 'carBody2'); car(31, -14, 0, 'carBody2'); car(20, 36.8, -PI / 2, 'carBody');
-  // neighbouring buildings: banded curtain-wall towers, kept back from the street
-  const nb = (x0: number, x1: number, z0: number, z1: number, h: number) => {
-    ctx.box(F, 'neighbour', x0, x1, 0, h, z0, z1, 0);
-    for (let y = 4; y < h - 1; y += 3.4) { ctx.box(F, 'neighbourGlass', x0 - 0.04, x1 + 0.04, y, y + 2.1, z0 + 0.6, z1 - 0.6, 0); ctx.box(F, 'neighbourGlass', x0 + 0.6, x1 - 0.6, y, y + 2.1, z0 - 0.04, z1 + 0.04, 0); }
-    ctx.box(F, 'accent', x0 - 0.2, x1 + 0.2, h, h + 0.6, z0 - 0.2, z1 + 0.2, 0);
-  };
-  nb(-62, -40, -54, -34, 30); nb(-64, -44, 2, 20, 21); nb(58, 76, -60, -40, 34); nb(78, 94, 80, 98, 24); nb(-46, -28, 60, 76, 18); nb(-76, -56, 52, 72, 38); nb(-6, 14, -72, -54, 27);
 }
 
 export const towerHooks: ProjectHooks = { ground, roof, facade, site };
