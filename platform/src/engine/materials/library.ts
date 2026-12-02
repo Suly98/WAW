@@ -122,6 +122,9 @@ export const SHARED = {
   uIsoLevel: { value: -1 },
   uIsoAmount: { value: 0 },
   uHideLod: { value: -1 },
+  uDissolve: { value: 0 },     // 0..1: everything outside the isolated residence melts into uFade (render director)
+  uFade: { value: new THREE.Color('#0d1a3a') },   // studio backdrop colour (linear)
+  uIsoBand: { value: new THREE.Vector2(0, -1) },   // optional world-height band that also counts as inside (roof crown, parapets)
   uSolo: { value: -1 },        // when >= 0 only this level is drawn (floating floor-plate view)     // level whose light furniture is replaced by the detailed set
   uLevelY: { value: new Array(MAX_LEVELS).fill(0) }, uLevelH: { value: new Array(MAX_LEVELS).fill(2.75) }   // floor height and clear height per level (wall shading)
 };
@@ -148,13 +151,15 @@ mvPosition = viewMatrix * wPos;
 gl_Position = projectionMatrix * mvPosition;
 if ((aLod > 0.5 && abs(aLevel - uHideLod) < 0.5) || (uSolo > -0.5 && abs(aLevel - uSolo) > 0.5)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform vec4 uIsoRect;\nuniform float uIsoLevel;\nuniform float uIsoAmount;\nuniform float uLevelY[${MAX_LEVELS}];\nuniform float uLevelH[${MAX_LEVELS}];\nvarying vec3 vBasePos;\nvarying float vLevel;`)
-      .replace('#include <clipping_planes_fragment>', section ? '#include <clipping_planes_fragment>\n\tif (!gl_FrontFacing) { gl_FragColor = vec4(0.63, 0.605, 0.57, 1.0); return; }' : '#include <clipping_planes_fragment>')
+      .replace('#include <common>', `#include <common>\nuniform vec4 uIsoRect;\nuniform float uIsoLevel;\nuniform float uIsoAmount;\nuniform float uDissolve;\nuniform vec3 uFade;\nuniform vec2 uIsoBand;\nuniform float uLevelY[${MAX_LEVELS}];\nuniform float uLevelH[${MAX_LEVELS}];\nvarying vec3 vBasePos;\nvarying float vLevel;\nbool cinInside() { return (abs(vLevel - uIsoLevel) < 0.5 || (vBasePos.y > uIsoBand.x && vBasePos.y < uIsoBand.y)) && vBasePos.x > uIsoRect.x && vBasePos.x < uIsoRect.z && vBasePos.z > uIsoRect.y && vBasePos.z < uIsoRect.w; }`)
+      .replace('#include <clipping_planes_fragment>', section ? '#include <clipping_planes_fragment>\n\tif (!gl_FrontFacing) { vec3 poche = vec3(0.63, 0.605, 0.57); if ((uDissolve > 0.0 || uIsoAmount > 1.5) && !cinInside()) { if (uDissolve > 0.995 || uIsoAmount > 1.5) discard; poche = mix(poche, uFade, uDissolve); } gl_FragColor = vec4(poche, 1.0); return; }' : '#include <clipping_planes_fragment>')
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
 ${wallAO ? 'int li = int(vLevel + 0.5); float hh = vBasePos.y - uLevelY[li]; float ao = 1.0 - 0.2 * exp(-max(hh, 0.0) * 4.5) - 0.16 * exp(-max(uLevelH[li] - hh, 0.0) * 5.5); gl_FragColor.rgb *= ao;' : ''}
-if (uIsoAmount > 0.0) {
-  bool inside = abs(vLevel - uIsoLevel) < 0.5 && vBasePos.x > uIsoRect.x && vBasePos.x < uIsoRect.z && vBasePos.z > uIsoRect.y && vBasePos.z < uIsoRect.w;
-  if (!inside) { if (uIsoAmount > 1.5) discard;   // amount 2 = show the residence alone (used to render marketing references)
+if (uIsoAmount > 0.0 || uDissolve > 0.0) {
+  bool inside = cinInside();
+  // cinematic dissolve: everything but the chosen residence melts into the studio backdrop colour, then is dropped
+  if (!inside && uDissolve > 0.0) { if (uDissolve > 0.995) discard; gl_FragColor.rgb = mix(gl_FragColor.rgb, uFade, uDissolve); gl_FragColor.a = mix(gl_FragColor.a, 1.0, uDissolve * uDissolve); }
+  if (!inside && uIsoAmount > 0.0) { if (uIsoAmount > 1.5) discard;   // amount 2 = show the residence alone (used to render marketing references)
     float g = dot(gl_FragColor.rgb, vec3(0.3, 0.59, 0.11)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(g) * 0.42, uIsoAmount); }
 }`);
   };
@@ -198,7 +203,7 @@ export class MaterialLibrary {
       this.assign(m, d);
       if (d.glass) { m.transparent = true; m.opacity = d.o ?? 0.25; m.depthWrite = false; }
     }
-    if (!d.site) m.clippingPlanes = [cutPlane];
+    if (!d.site) { m.clippingPlanes = [cutPlane]; m.clipShadows = true; }   // the section cut applies to shadows too (cutaway rooms stay open to the sun)
     patch(key, m, key === 'blob' || !!d.site);
     this.envSide[key] = d.env ?? 'in';
     this.mats[key] = m;
@@ -219,7 +224,7 @@ export class MaterialLibrary {
   /** Registers a material that arrives with a model (own textures): same section cut, isolation and floor-separation behaviour. */
   adopt(key: string, m: THREE.Material, env: 'in' | 'out' = 'in') {
     if (this.mats[key]) return;
-    m.clippingPlanes = [cutPlane];
+    m.clippingPlanes = [cutPlane]; m.clipShadows = true;
     patch(key, m, false);
     this.envSide[key] = env; (this.mats as any)[key] = m;
   }

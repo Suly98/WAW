@@ -96,7 +96,7 @@ export function buildFloorMeshes(ctx: EngineContext, mats: Record<string, THREE.
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
     geo.setAttribute('aLevel', new THREE.Float32BufferAttribute(b.lvl, 1));
     geo.setIndex(b.idx); geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, mats[mat]); mesh.receiveShadow = true; mesh.frustumCulled = false;
+    const mesh = new THREE.Mesh(geo, mats[mat]); mesh.receiveShadow = true; mesh.castShadow = mat === 'ceiling'; mesh.frustumCulled = false;
     parent.add(mesh); out.push(mesh);
   }
   return out;

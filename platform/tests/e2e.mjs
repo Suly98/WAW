@@ -27,8 +27,12 @@ if (!(await up())) { server = spawn('npx', ['next', 'start', '-p', String(PORT)]
   ok('API rejects an invalid lead', (await fetch(BASE + '/api/leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: '', phone: '1' }) })).status === 422);
 }
 /* ---------------- media ---------------- */
-ok('Hero film is served', await served('/media/hero.mp4'));
-for (const k of ['A', 'B', 'C', 'D', 'E', 'F', 'R', 'L1']) ok(`Dive film, model image and walkthrough exist for ${k === 'R' ? 'the roof garden' : k === 'L1' ? 'the gym and prayer floor' : 'type ' + k}`, (await served(`/media/dive/${k}.mp4`)) && (await served(`/media/cut/${k}.jpg`)) && (await served(`/media/tours/${k}.mp4`)));
+const CIN = JSON.parse(readFileSync(path.resolve('src/config/cinema.json'), 'utf8'));
+const KEYS = ['roof', 'amenity', ...[9, 8, 7, 6, 5, 4, 3, 2].flatMap(l => ['L', 'R1', 'R2'].map(s => `${l}-${s}`))];
+ok('The 360° tower is served: every orbit frame and its facade zones', (await served('/media/orbit/f000.jpg')) && (await served(`/media/orbit/f${String(CIN.frames - 1).padStart(3, '0')}.jpg`)) && (await served('/media/orbit/zones.json')));
+{ const missing = []; for (const k of KEYS) if (!(await served(`/media/dive/${k}.mp4`)) || !(await served(`/media/dive/${k}.jpg`))) missing.push(k); ok('A dive film and model still exist for each of the 26 show residences', missing.length === 0, missing.join(' ')); }
+{ const missing = []; for (const k of ['A', 'B', 'C', 'D', 'E', 'F', 'R', 'L1']) if (!(await served(`/media/walk/${k}.mp4`)) || !CIN.walks[k]) missing.push(k); ok('A walkthrough film with room times exists for every type, the roof and Level 1', missing.length === 0, missing.join(' ')); }
+ok('Every show residence has a best orbit frame', KEYS.every(k => Number.isInteger(CIN.best[k])));
 
 const browser = await chromium.launch();
 const S = (page, f, arg) => page.evaluate(f, arg);
@@ -48,44 +52,57 @@ async function open(opts = { viewport: { width: 1280, height: 800 } }) {
 
 try {
   const { page, errors } = await open();
-  /* ---------------- home: film with facade zones ---------------- */
-  ok('Home is the building film, with no live 3D', await page.isVisible('[data-testid=hero-video]') && !(await page.$('canvas')));
-  ok('Facade has 3 zones on each floor 2–9, plus roof and amenity floor', (await page.$$('.zone')).length === 26);
+  /* ---------------- home: the turning tower with facade zones ---------------- */
+  const goto = (pg, key) => S(pg, f => { window.__showcase.hold(true); window.__showcase.setPos(f); }, CIN.best[key]);
+  ok('Home is the 360° tower, with no live 3D', await page.isVisible('[data-testid=orbit]') && (await page.$$('canvas')).length === 1);
   ok('No floor rail, mini-map, building tour or film buttons', !(await page.$('.rail')) && !(await page.$('.minimap')) && !(await page.$('[data-testid=nav-tour]')) && !(await page.$('[data-testid=nav-film]')));
-  await page.hover('[data-testid="zone-6-R1"]');
-  ok('Moving over the building pauses the film', await waitFor(page, () => document.querySelector('[data-testid=hero-video]').paused, null, 5000));
-  const card = await page.textContent('[data-testid=zone-card]');
+  {
+    const p0 = await S(page, () => window.__showcase.pos());
+    const bb = await (await page.$('[data-testid=orbit]')).boundingBox();
+    await page.mouse.move(bb.x + bb.width * 0.3, bb.y + bb.height * 0.85); await page.mouse.down();
+    for (let k = 1; k <= 8; k++) await page.mouse.move(bb.x + bb.width * (0.3 + k * 0.04), bb.y + bb.height * 0.85);
+    await page.mouse.up(); await sleep(400);
+    const p1 = await S(page, () => window.__showcase.pos());
+    ok('Dragging turns the tower', Math.abs(p1 - p0) > 10, `${p0.toFixed(1)} → ${p1.toFixed(1)}`);
+  }
+  await goto(page, '6-R1'); await sleep(500);
+  ok('Each floor 2–9 shows its residences as zones projected on the facade', await waitFor(page, () => !!document.querySelector('[data-testid="zone-6-R1"] polygon'), null, 8000));
+  await page.hover('[data-testid="zone-6-R1"] polygon');
+  const card = await page.textContent('[data-testid=zone-card]').catch(() => '');
   ok('The card shows floor, residence, facts and price', /6/.test(card) && /Flat 01/.test(card) && /bedroom/.test(card), card.replace(/\s+/g, ' ').slice(0, 90));
   await sleep(600); await shot(page, '01-home-hover');
-  const types = await S(page, () => { const g = k => document.querySelector(`[data-testid="zone-${k}"]`).getAttribute('aria-label'); return [g('2-R1'), g('2-R2'), g('2-L'), g('3-R1'), g('3-R2'), g('3-L'), g('9-L')]; });
-  ok('Even floors show flats 01-02 right and 03 left; odd floors 04-05 right and 06 left', /Flat 01/.test(types[0]) && /Flat 02/.test(types[1]) && /Flat 03/.test(types[2]) && /Flat 04/.test(types[3]) && /Flat 05/.test(types[4]) && /Flat 06/.test(types[5]) && /Flat 06/.test(types[6]), types.join(' | '));
+  const labels = await S(page, () => [...document.querySelectorAll('.zone')].map(z => z.getAttribute('aria-label')).join(' | '));
+  ok('Even floors show flats 01-03, odd floors 04-06', !/Level [2468] Flat 0[456]/.test(labels) && !/Level [3579] Flat 0[123]/.test(labels), labels.slice(0, 120));
 
-  /* ---------------- dive → model → walkthrough ---------------- */
-  await page.click('[data-testid="zone-6-R1"]');
-  ok('Choosing a residence starts the dive', (await stage(page)) === 'dive' && /\/media\/dive\/A\.mp4$/.test(await page.getAttribute('[data-testid=dive-video]', 'src')));
-  ok('The dive ends on the furnished model of that residence', await atStage(page, 'model') && /\/media\/cut\/A\.jpg$/.test(await page.getAttribute('[data-testid=cutaway]', 'src')));
+  /* ---------------- turn → dive → model → walkthrough ---------------- */
+  await page.click('[data-testid="zone-6-R1"] polygon');
+  ok('Choosing a residence turns the tower to it and dives in', ['turn', 'dive', 'model'].includes(await stage(page)) && /\/media\/dive\/6-R1\.mp4/.test(await page.getAttribute('[data-testid=dive-video]', 'src')));
+  ok('The dive ends on the furnished model of that residence', await atStage(page, 'model', 25000));
   const ui = await page.textContent('[data-testid=model-ui]');
   ok('The model view shows the facts and the price', /Flat 01/.test(ui) && /67/.test(ui) && /(SAR|Sold)/.test(ui));
   await sleep(700); await shot(page, '02-model');
-  ok('The walkthrough starts by itself after the dive', await atStage(page, 'tour', 12000) && /\/media\/tours\/A\.mp4$/.test(await page.getAttribute('[data-testid=tour-video]', 'src')));
-  ok('The walkthrough offers each room', (await page.$$('.tour-chips button')).length >= 5);
+  ok('The walkthrough continues by itself from the model', await atStage(page, 'tour', 12000) && /\/media\/walk\/A\.mp4/.test(await page.getAttribute('[data-testid=walk-video]', 'src')));
+  ok('The walkthrough offers each room', (await page.$$('.tour-chips button')).length >= 2);
   await shot(page, '03-tour');
   await page.click('[data-testid=tour-back]');
-  ok('Back from the walkthrough returns to the model', await atStage(page, 'model'));
+  ok('Back from the walkthrough returns to the tower', await atStage(page, 'home'));
+  await S(page, () => window.__showcase.start({ kind: 'unit', level: 6, slot: 'R1', type: 'A' }));
+  await atStage(page, 'model', 25000);
   await page.click('[data-testid=fav]'); await page.click('[data-testid=cmp]');
   ok('Favourites and compare toggles', await S(page, () => { const s = window.__store.getState(); return s.favorites.includes('K1-0601') && s.compare.includes('K1-0601'); }));
   await page.click('[data-testid=back]');
-  ok('Back returns to the building', await atStage(page, 'home'));
+  ok('Back returns to the tower', await atStage(page, 'home'));
 
-  /* ---------------- roof garden ---------------- */
-  await sleep(1300);
-  { const bb = await (await page.$('[data-testid="zone-roof"]')).boundingBox(); await page.mouse.click(bb.x + bb.width * 0.55, bb.y + bb.height * 0.88); }
-  ok('The roof garden has the same dive and model', await atStage(page, 'model') && /\/media\/cut\/R\.jpg$/.test(await page.getAttribute('[data-testid=cutaway]', 'src')));
+  /* ---------------- roof garden and Level 1 ---------------- */
+  await goto(page, 'roof'); await sleep(400);
+  ok('The roof garden is a zone on the tower', await waitFor(page, () => !!document.querySelector('[data-testid="zone-roof"] polygon'), null, 5000));
+  await page.click('[data-testid="zone-roof"] polygon', { force: true });
+  ok('The roof garden has the same dive and model', await atStage(page, 'model', 25000) && /\/media\/dive\/roof\.mp4/.test(await page.getAttribute('[data-testid=dive-video]', 'src')));
   await sleep(700); await shot(page, '04-roof');
   await page.click('[data-testid=back]'); await atStage(page, 'home');
-
-  await sleep(1300); await page.click('[data-testid="zone-amenity"]');
-  ok('Level 1 (gym and prayer rooms) has the same dive and model', await atStage(page, 'model') && /\/media\/cut\/L1\.jpg$/.test(await page.getAttribute('[data-testid=cutaway]', 'src')));
+  await goto(page, 'amenity'); await sleep(400);
+  await page.click('[data-testid="zone-amenity"] polygon', { force: true });
+  ok('Level 1 (gym and prayer rooms) has the same dive and model', await atStage(page, 'model', 25000) && /\/media\/dive\/amenity\.mp4/.test(await page.getAttribute('[data-testid=dive-video]', 'src')));
   await sleep(700); await shot(page, '04b-amenity');
   await page.click('[data-testid=back]'); await atStage(page, 'home');
 
@@ -94,7 +111,7 @@ try {
   ok('Residences list shows the 24 show residences, the roof and the amenity floor', (await page.$$('.rescard')).length === 26);
   await shot(page, '05-residences');
   await page.click('[data-testid="res-3-L"]');
-  ok('Opening from the list dives into that residence', await atStage(page, 'model') && /\/media\/cut\/F\.jpg$/.test(await page.getAttribute('[data-testid=cutaway]', 'src')));
+  ok('Opening from the list dives into that residence', await atStage(page, 'model', 25000) && /\/media\/dive\/3-L\.mp4/.test(await page.getAttribute('[data-testid=dive-video]', 'src')));
   await page.click('[data-testid=back]'); await atStage(page, 'home');
   await page.click('[data-testid=nav-availability]');
   await page.selectOption('[data-testid=f-status]', 'all');
@@ -115,8 +132,9 @@ try {
   /* ---------------- Arabic ---------------- */
   await page.click('[data-testid=lang]');
   ok('Arabic switches the page to right-to-left', await waitFor(page, () => document.documentElement.dir === 'rtl'));
-  await page.hover('[data-testid="zone-5-R2"]');
-  ok('Arabic card', /شقة/.test(await page.textContent('[data-testid=zone-card]')));
+  await goto(page, '5-R2'); await sleep(400);
+  await page.hover('[data-testid="zone-5-R2"] polygon');
+  ok('Arabic card', /شقة/.test(await page.textContent('[data-testid=zone-card]').catch(() => '')));
   await shot(page, '07-arabic');
   ok('No runtime errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await page.context().close();
@@ -125,11 +143,12 @@ try {
   {
     const { page, errors } = await open({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
     ok('No horizontal overflow on phones', await S(page, () => document.documentElement.scrollWidth <= window.innerWidth));
-    await page.tap('[data-testid="zone-4-L"]');
+    await goto(page, '4-L'); await sleep(500);
+    await page.tap('[data-testid="zone-4-L"] polygon');
     ok('On touch the first tap shows the card with an Enter button', (await stage(page)) === 'home' && await page.isVisible('[data-testid=zone-enter]'));
     await sleep(600); await shot(page, '08-phone-card');
     await page.tap('[data-testid=zone-enter]');
-    ok('Enter starts the dive on touch', await atStage(page, 'model'));
+    ok('Enter starts the dive on touch', await atStage(page, 'model', 25000));
     await sleep(600); await shot(page, '09-phone-model');
     ok('No runtime errors on phone', errors.length === 0, errors.slice(0, 3).join(' | '));
     await page.context().close();

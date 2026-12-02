@@ -397,3 +397,33 @@ html[dir='rtl'] .rescard b { font-family: var(--ar); font-size: 1.05rem; }
 
 .zone { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 900px) { .show.has-hover .home-copy, .show.has-hover .home-hint { opacity: 0; pointer-events: none; } .show.has-hover .home-copy .hero-cta { pointer-events: none; } }
+
+/* ---------- 360° tower and the single-take journey ---------- */
+.orbit { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.show.moving .orbit { cursor: grabbing; }
+.show .zones { z-index: 1; pointer-events: none; transition: opacity .25s ease; }
+.zones .zone { pointer-events: auto; cursor: pointer; outline: none; }
+.zones .zone polygon { fill: rgba(255, 244, 220, 0); stroke: rgba(255, 244, 220, 0); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill .25s ease, stroke .25s ease; }
+.zones .zone.on polygon, .zones .zone:focus-visible polygon { fill: rgba(232, 200, 140, .24); stroke: #f6e3b8; filter: drop-shadow(0 0 7px rgba(246, 227, 184, .85)); }
+.show.moving .zones, .show:not(.stage-home) .zones { opacity: 0; }
+.show.moving .zones .zone, .show:not(.stage-home) .zones .zone { pointer-events: none; }
+.zcard.side-l { transform: translate(-100%, -50%); }
+.film { opacity: 0; z-index: 4; pointer-events: none; transition: opacity .5s ease; background: #0a0d14; }   /* the film starts on the very frame the tower stopped at; the blend hides grading differences */
+.film.on { opacity: 1; }
+.film.walk { z-index: 5; transition: opacity .45s ease; }
+.cap { position: absolute; left: 50%; bottom: 8vh; transform: translateX(-50%); z-index: 7; text-align: center; opacity: 0; transition: opacity .6s ease; pointer-events: none; text-shadow: 0 2px 18px rgba(0, 0, 0, .65); }
+.cap.on { opacity: 1; }
+.cap small { display: block; font-size: .7rem; letter-spacing: .28em; text-transform: uppercase; color: var(--gold-2); }
+html[dir='rtl'] .cap small { letter-spacing: 0; font-size: .85rem; }
+.cap b { font-family: var(--serif); font-weight: 400; font-size: clamp(1.8rem, 3.4vw, 2.8rem); }
+.walk-ui { position: absolute; inset: 0; z-index: 8; pointer-events: none; background: linear-gradient(180deg, rgba(8, 12, 26, .5) 0%, rgba(8, 12, 26, 0) 20%), linear-gradient(0deg, rgba(8, 12, 26, .5) 0%, rgba(8, 12, 26, 0) 22%); animation: fadein .6s ease both; }
+.walk-ui > * { pointer-events: auto; }
+.tour-top span { display: flex; gap: 16px; align-items: baseline; }
+.tour-top b { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; }
+.walk-bar { position: absolute; inset-inline: 4vw; bottom: 34px; height: 2px; background: rgba(255, 255, 255, .18); }
+.walk-bar i { display: block; height: 100%; background: var(--gold-2); transition: width .25s linear; }
+html[dir='rtl'] .walk-bar i { margin-inline-start: auto; }
+.model-ui.end { background: linear-gradient(90deg, rgba(8, 12, 26, .82) 0%, rgba(8, 12, 26, .38) 34%, rgba(8, 12, 26, .08) 60%), linear-gradient(0deg, rgba(8, 12, 26, .72) 0%, rgba(8, 12, 26, 0) 26%); }
+html[dir='rtl'] .model-ui.end { background: linear-gradient(270deg, rgba(8, 12, 26, .82) 0%, rgba(8, 12, 26, .38) 34%, rgba(8, 12, 26, .08) 60%), linear-gradient(0deg, rgba(8, 12, 26, .72) 0%, rgba(8, 12, 26, 0) 26%); }
+.home-hint .spin { display: inline-block; margin-inline-end: 6px; font-size: 1rem; vertical-align: -1px; }
+@media (max-width: 900px) { .cap { bottom: 18vh; } .walk-bar { bottom: 20px; } .tour-chips { bottom: 40px; } }

@@ -2,6 +2,7 @@ import type { Lang } from '@/state/store';
 
 const en = {
   brand: 'Kuthban 1', tagline: 'Residences · Muscat',
+  dragHint: 'Drag to turn the tower · point at a residence', dragHintTouch: 'Drag to turn the tower · tap a residence', startsIn: 'Walkthrough in', replay: 'Watch again', backTower: 'Back to the tower', enterResidence: 'Enter the residence', walkStart: 'Start the walkthrough',
   heroTitle: 'Kuthban 1', heroSub: 'Forty-eight residences above boutique shops, with a private gym, prayer rooms and a roof terrace.',
   explore: 'View residences', film: 'Watch the film', tourBuilding: 'Building tour', availability: 'Availability', favorites: 'Favourites', compare: 'Compare', contact: 'Enquire',
   settings: 'Display', skipIntro: 'Skip intro', whole: 'Whole building', roof: 'Roof terrace', ground: 'Ground floor', level: 'Level',
@@ -28,6 +29,7 @@ const en = {
 type Dict = typeof en;
 const ar: Dict = {
   brand: 'كثبان ١', tagline: 'شقق سكنية · مسقط',
+  dragHint: 'اسحب لتدوير البرج · مرّر المؤشر على أي شقة', dragHintTouch: 'اسحب لتدوير البرج · المس أي شقة', startsIn: 'تبدأ الجولة خلال', replay: 'شاهد مرة أخرى', backTower: 'العودة إلى البرج', enterResidence: 'ادخل الشقة', walkStart: 'ابدأ الجولة',
   heroTitle: 'كثبان ١', heroSub: 'ثمانٍ وأربعون شقة فوق محلات راقية، مع نادٍ رياضي خاص ومصلى وسطح للسكان.',
   explore: 'استكشف الشقق', film: 'شاهد الفيلم', tourBuilding: 'جولة في المبنى', availability: 'الوحدات المتاحة', favorites: 'المفضلة', compare: 'المقارنة', contact: 'استفسار',
   settings: 'العرض', skipIntro: 'تخطي المقدمة', whole: 'المبنى كاملاً', roof: 'السطح', ground: 'الطابق الأرضي', level: 'الطابق',
@@ -56,7 +58,7 @@ export const t = (lang: Lang, k: keyof Dict) => dicts[lang][k] ?? en[k];
 export type TKey = keyof Dict;
 
 const ROOM_AR: Record<string, string> = {
-  'Living & dining': 'المعيشة والطعام', 'Roof lounge': 'جلسة السطح', 'Cardio hall': 'قاعة الكارديو', 'Strength hall': 'قاعة القوة', 'Prayer room': 'المصلى', 'Roof dining': 'طعام السطح', 'Roof garden': 'حديقة السطح', Kitchen: 'المطبخ', Bedroom: 'غرفة النوم', 'Bedroom 1': 'غرفة النوم ١', 'Bedroom 2': 'غرفة النوم ٢', Bathroom: 'الحمام', 'Bathroom 1': 'الحمام ١', 'Bathroom 2': 'الحمام ٢',
+  'Living & dining': 'المعيشة والطعام', 'Roof lounge': 'جلسة السطح', 'Cardio hall': 'قاعة الكارديو', 'Strength hall': 'قاعة القوة', 'Prayer room': 'المصلى', 'Roof dining': 'طعام السطح', 'Roof garden': 'حديقة السطح', Gym: 'النادي الرياضي', Kitchen: 'المطبخ', Bedroom: 'غرفة النوم', 'Bedroom 1': 'غرفة النوم ١', 'Bedroom 2': 'غرفة النوم ٢', Bathroom: 'الحمام', 'Bathroom 1': 'الحمام ١', 'Bathroom 2': 'الحمام ٢',
   'Guest WC': 'دورة مياه الضيوف', Toilet: 'دورة المياه', 'Maid room': 'غرفة الخادمة', Balcony: 'الشرفة', Hall: 'الممر', Entrance: 'المدخل', 'Entrance hall': 'ممر المدخل', 'Bedroom passage': 'ممر غرفة النوم',
   Corridor: 'الممر المشترك', 'Corridor & lifts': 'الممر والمصاعد', 'Entrance lobby': 'بهو المدخل', 'North stair': 'الدرج الشمالي', 'South stair': 'الدرج الجنوبي', 'Shared roof terrace': 'السطح المشترك',
   'Service passage': 'ممر الخدمات', 'Garbage room': 'غرفة النفايات', 'Male WC': 'دورة مياه الرجال', 'Female / accessible WC': 'دورة مياه النساء وذوي الإعاقة', Outside: 'خارج المبنى'

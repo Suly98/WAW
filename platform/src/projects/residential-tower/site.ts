@@ -167,7 +167,7 @@ export function site(ctx: EngineContext, mats?: MaterialLibrary) {
 
   /* ---------- the neighbourhood ---------- */
   const TINT = ['villaA', 'villaB', 'villaC'];
-  const house = (x0: number, x1: number, z0: number, z1: number, floors: number, sd: number, detail: boolean) => {
+  const house = (x0: number, x1: number, z0: number, z1: number, floors: number, sd: number, detail: boolean, full = true) => {
     const r = rng(sd), m = TINT[Math.floor(r() * 3)], fh = 3.3, H = floors * fh + 0.4, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     ctx.box(F, m, x0, x1, 0, H, z0, z1, 0);
     // parapet + roof finish
@@ -188,7 +188,7 @@ export function site(ctx: EngineContext, mats?: MaterialLibrary) {
         else if (side === 2) ctx.box(F, mm, x1, x1 + out, y0, y1, a, b, 0); else ctx.box(F, mm, x0 - out, x0, y0, y1, a, b, 0);
       };
       put('winFrame', u - w / 2 - 0.07, u + w / 2 + 0.07, y - 0.07, y + h + 0.07, d); put(door ? 'gate' : 'winDark', u - w / 2, u + w / 2, y, y + h, d + 0.012);
-      if (!door) { put('winFrame', u - 0.025, u + 0.025, y, y + h, d + 0.02); put('villaTrim', u - w / 2 - 0.16, u + w / 2 + 0.16, y - 0.16, y - 0.07, 0.14); put('villaTrim', u - w / 2 - 0.16, u + w / 2 + 0.16, y + h + 0.1, y + h + 0.2, 0.32); }
+      if (!door && full) { put('winFrame', u - 0.025, u + 0.025, y, y + h, d + 0.02); put('villaTrim', u - w / 2 - 0.16, u + w / 2 + 0.16, y - 0.16, y - 0.07, 0.14); put('villaTrim', u - w / 2 - 0.16, u + w / 2 + 0.16, y + h + 0.1, y + h + 0.2, 0.32); }
     };
     for (let side = 0; side < 4; side++) {
       const a = side < 2 ? x0 : z0, b = side < 2 ? x1 : z1, L = b - a, n = Math.max(2, Math.round(L / 3.6)), wide = r() < 0.4;
@@ -204,11 +204,12 @@ export function site(ctx: EngineContext, mats?: MaterialLibrary) {
     if (floors > 1) { ctx.box(F, m, cx - 2, cx + 2, 3.3, 4.3, z1 + 1.56, z1 + 1.7, 0); ctx.box(F, m, cx - 2, cx - 1.86, 3.3, 4.3, z1, z1 + 1.7, 0); ctx.box(F, m, cx + 1.86, cx + 2, 3.3, 4.3, z1, z1 + 1.7, 0); }
     void cz;
   };
-  const compound = (x0: number, x1: number, z0: number, z1: number, sd: number, detail: boolean) => {
-    const r = rng(sd), floors = r() < 0.2 ? 4 : r() < 0.25 ? 3 : 2, inset = floors > 2 ? 3 : 3.5 + r() * 2;
-    const w = Math.min(x1 - x0 - inset * 2, 13 + r() * 6 + (floors > 2 ? 4 : 0)), d = Math.min(z1 - z0 - inset * 2, 12 + r() * 5 + (floors > 2 ? 3 : 0));
+  const compound = (x0: number, x1: number, z0: number, z1: number, sd: number, detail: boolean, near = false, full = true) => {
+    // the blocks around the tower are mid-rise apartment and office buildings; villas further out
+    const r = rng(sd), floors = near ? 4 + Math.floor(r() * 3) : r() < 0.2 ? 4 : r() < 0.25 ? 3 : 2, inset = near ? 2 : floors > 2 ? 3 : 3.5 + r() * 2;
+    const w = Math.min(x1 - x0 - inset * 2, near ? 30 : 13 + r() * 6 + (floors > 2 ? 4 : 0)), d = Math.min(z1 - z0 - inset * 2, near ? 30 : 12 + r() * 5 + (floors > 2 ? 3 : 0));
     const hx = x0 + inset + r() * Math.max(0, x1 - x0 - inset * 2 - w), hz = z0 + inset + r() * Math.max(0, z1 - z0 - inset * 2 - d);
-    house(hx, hx + w, hz, hz + d, floors, sd * 7 + 1, detail);
+    house(hx, hx + w, hz, hz + d, floors, sd * 7 + 1, detail, full);
     ctx.prim(F, 'blob', 'blob', hx + w / 2, 0.02, hz + d / 2, w + 2.6, 1, d + 2.6);
     if (detail) {
       // plot wall with a gate facing the nearest street
@@ -230,8 +231,8 @@ export function site(ctx: EngineContext, mats?: MaterialLibrary) {
       if (x1 > -12 && x0 < 27 && z1 > -24 && z0 < 28) continue;                 // the tower's own plot
       if (Math.hypot((x0 + x1) / 2 - 118, (z0 + z1) / 2 + 128) < 34) continue;     // the mosque
       const d = Math.hypot((x0 + x1) / 2 - 10, (z0 + z1) / 2 - 11);
-      if (rr() < 0.2 + smooth(120, 330, d) * 0.45) continue;                     // empty sandy plots, more towards the edge
-      compound(x0, x1, z0, z1, 7000 + i * 131 + j * 17 + a * 5 + b, d < 420);
+      if (rr() < (d < 150 ? 0 : 0.2 + smooth(120, 330, d) * 0.45)) continue;                     // empty sandy plots, more towards the edge
+      compound(x0, x1, z0, z1, 7000 + i * 131 + j * 17 + a * 5 + b, d < 250, d < 150, d < 160);   // window detail fades out with distance
     }
   }
 
