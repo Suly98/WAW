@@ -50,12 +50,16 @@ const source = shot => { const hf = path.join(HF, shot + '.mp4'); return fs.exis
  * leaves from, the walkthrough frame it hands over to): the first and last JOIN frames are blended
  * into them, so the hand-overs between films are frame-identical — one continuous camera.
  */
-const JOIN = 14;
+const JOIN = 14, EXT_FROM = 32, EXT_LEN = 14, EXT_FRAMES = 52;   // dives: photoreal exterior for frames 0–52, handing over to the render at 32–46
 const walkOf = key => (key === 'roof' ? 'R' : key === 'amenity' ? 'L1' : (+key.split('-')[0] % 2 === 0 ? { R1: 'A', R2: 'B', L: 'C' } : { R1: 'D', R2: 'E', L: 'F' })[key.split('-')[1]]);
-function web(src, frames, out, head = null, tail = null) {
+function web(src, frames, out, head = null, tail = null, exterior = null) {
   const n = probeFrames(src), k = frames && n ? frames / n : 1, total = frames || n;
   const base = [`scale=${W}:${H}:force_original_aspect_ratio=increase`, `crop=${W}:${H}`, k !== 1 ? `setpts=${k.toFixed(5)}*PTS` : null, `fps=${FPS}`, 'format=yuv420p'].filter(Boolean).join(',');
   const inputs = ['-i', src], chain = [`[0:v]${base}[v0]`]; let last = 'v0', idx = 1;
+  if (exterior) {   // photoreal exterior for the opening of a dive, handing over to the render as the building melts into the studio backdrop
+    const fit0 = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${FPS},format=yuv420p,tpad=stop_mode=clone:stop=${total}`;
+    inputs.push('-i', exterior.file); chain.push(`[${idx}:v]${fit0}[x]`, `[${last}][x]blend=all_expr='A*clip((N-${exterior.from})/${exterior.len}\\,0\\,1)+B*(1-clip((N-${exterior.from})/${exterior.len}\\,0\\,1))':shortest=1[v${idx}]`); last = `v${idx}`; idx++;
+  }
   const fit = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},format=yuv420p`;
   if (head) { inputs.push('-loop', '1', '-i', head); chain.push(`[${idx}:v]${fit}[h]`, `[${last}][h]blend=all_expr='A*min(1\\,N/${JOIN})+B*(1-min(1\\,N/${JOIN}))':shortest=1[v${idx}]`); last = `v${idx}`; idx++; }
   if (tail) { const t0 = total - 1 - JOIN; inputs.push('-loop', '1', '-i', tail); chain.push(`[${idx}:v]${fit}[t]`, `[${last}][t]blend=all_expr='A*(1-clip((N-${t0})/${JOIN}\\,0\\,1))+B*clip((N-${t0})/${JOIN}\\,0\\,1)':shortest=1[v${idx}]`); last = `v${idx}`; idx++; }
@@ -77,7 +81,7 @@ for (const shot of shots) {
     } else {
       const tmp = path.join(CL, 'orbit-frames'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
       ff(['-i', s.file, '-q:v', '1', path.join(tmp, 'g%04d.jpg')]);
-      const n = fs.readdirSync(tmp).length, total = meta.frames + LOOP, at = f => path.join(tmp, `g${String(Math.min(n, Math.round((f * (n - 1)) / (total - 1)) + 1)).padStart(4, '0')}.jpg`);
+      const n = fs.readdirSync(tmp).length, at = f => path.join(tmp, `g${String(Math.min(n, f + 1)).padStart(4, '0')}.jpg`);   // the photoreal pass keeps the frame count: frame f is frame f
       for (let f = LOOP; f < meta.frames; f++) await save(sharp(at(f)), f);
       // the first frames are blended with the same views filmed at the end of the turn: the loop has no seam
       for (let k = 0; k < LOOP; k++) {
@@ -91,7 +95,9 @@ for (const shot of shots) {
     const z = fs.existsSync(path.join(FR, 'zones.json')) ? JSON.parse(fs.readFileSync(path.join(FR, 'zones.json'))) : null;
     const head = z ? path.join(PUB, 'orbit', `f${String(z.best[key]).padStart(3, '0')}.jpg`) : null;
     const tail = path.join(PUB, 'walk', walkOf(key) + '.jpg');
-    web(s.file, meta.frames, out, head && fs.existsSync(head) ? head : null, fs.existsSync(tail) ? tail : null);
+    const ext = path.join(HF, shot + '.mp4'), raw = master(shot);   // photoreal opening + clean rendered model
+    if (!raw) { report.push([shot, 'incomplete']); continue; }
+    web(raw, meta.frames, out, head && fs.existsSync(head) ? head : null, fs.existsSync(tail) ? tail : null, fs.existsSync(ext) ? { file: ext, from: EXT_FROM, len: EXT_LEN } : null);
     still(out, path.join(PUB, 'dive', key + '.jpg'), true);
   } else if (shot.startsWith('walk-')) {
     const key = shot.slice(5), out = path.join(PUB, 'walk', key + '.mp4');
