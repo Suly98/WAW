@@ -1,5 +1,5 @@
 {
- "version": "mx6rbgom",
+ "version": "mx6s6zrj",
  "frames": 240,
  "size": {
   "w": 1280,
@@ -139,6 +139,27 @@
      "t": 11.17
     }
    ]
+  },
+  "F": {
+   "duration": 13,
+   "stops": [
+    {
+     "room": "Entrance",
+     "t": 2.42
+    },
+    {
+     "room": "Living & dining",
+     "t": 4.08
+    },
+    {
+     "room": "Kitchen",
+     "t": 5.83
+    },
+    {
+     "room": "Bedroom",
+     "t": 9.71
+    }
+   ]
   }
  },
  "photoreal": {
@@ -162,22 +183,32 @@
   "dive-2-L": false,
   "dive-4-L": false,
   "dive-6-L": false,
-  "dive-8-L": false
+  "dive-8-L": false,
+  "walk-E": true,
+  "dive-3-R2": false,
+  "dive-5-R2": false,
+  "dive-7-R2": false,
+  "dive-9-R2": false,
+  "walk-F": false
  },
  "ready": [
   "9-R1",
+  "9-R2",
   "8-L",
   "8-R1",
   "8-R2",
   "7-R1",
+  "7-R2",
   "6-L",
   "6-R1",
   "6-R2",
   "5-R1",
+  "5-R2",
   "4-L",
   "4-R1",
   "4-R2",
   "3-R1",
+  "3-R2",
   "2-L",
   "2-R1",
   "2-R2"
