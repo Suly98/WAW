@@ -266,10 +266,10 @@ export function Showcase() {
       <p className="home-hint"><span className="spin" aria-hidden>⟲</span> {t(lang, touch.current ? 'dragHintTouch' : 'dragHint')}</p>
 
       {/* one camera: the dive and the walkthrough continue the turn without a cut */}
-      <video ref={dive} className={`fill film ${diveOn && stage !== 'home' ? 'on' : ''}`} muted playsInline preload="none" data-testid="dive-video"
+      <video ref={dive} className={`fill reel ${diveOn && stage !== 'home' ? 'on' : ''}`} muted playsInline preload="none" data-testid="dive-video"
         onPlaying={() => setDiveOn(true)} onEnded={() => setStage(s => (s === 'dive' ? 'model' : s))} onError={() => setStage(s => (s === 'dive' || s === 'turn' ? 'model' : s))} />
-      {pick && stage === 'model' && !diveOn && <img className="fill film on" src={SRC.divePoster(pick)} alt="" data-testid="cutaway" />}
-      <video ref={walk} className={`fill film walk ${walkOn && (stage === 'tour' || stage === 'end') ? 'on' : ''}`} muted playsInline preload="none" data-testid="walk-video"
+      {pick && stage === 'model' && !diveOn && <img className="fill reel on" src={SRC.divePoster(pick)} alt="" data-testid="cutaway" />}
+      <video ref={walk} className={`fill reel walk ${walkOn && (stage === 'tour' || stage === 'end') ? 'on' : ''}`} muted playsInline preload="none" data-testid="walk-video"
         onPlaying={() => setWalkOn(true)} onTimeUpdate={e => setTNow((e.target as HTMLVideoElement).currentTime)} onEnded={() => setStage(s => (s === 'tour' ? 'end' : s))} />
 
       {pick && stage !== 'home' && (

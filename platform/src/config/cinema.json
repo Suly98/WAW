@@ -1,5 +1,5 @@
 {
- "version": "mx6jaqkd",
+ "version": "mx6juy4h",
  "frames": 240,
  "size": {
   "w": 1280,
@@ -80,6 +80,7 @@
  },
  "photoreal": {
   "orbit": true,
-  "walk-D": false
+  "walk-D": true,
+  "dive-7-R1": true
  }
 }

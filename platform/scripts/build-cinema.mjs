@@ -44,10 +44,22 @@ function master(shot) {
 }
 const source = shot => { const hf = path.join(HF, shot + '.mp4'); return fs.existsSync(hf) ? { file: hf, hf: true } : { file: master(shot), hf: false }; };
 /** web film: cover-fitted to the render size, timed to the render's own frame count */
-function web(src, frames, out) {
-  const n = probeFrames(src), k = frames && n ? frames / n : 1;
-  const vf = [`scale=${W}:${H}:force_original_aspect_ratio=increase`, `crop=${W}:${H}`, k !== 1 ? `setpts=${k.toFixed(5)}*PTS` : null, `fps=${FPS}`].filter(Boolean).join(',');
-  ff(['-i', src, '-an', '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-g', '24', out]);
+/**
+ * web film: cover-fitted to the render size, timed to the render's own frame count.
+ * `head`/`tail` are stills the film must start from / come to rest on exactly (the orbit frame it
+ * leaves from, the walkthrough frame it hands over to): the first and last JOIN frames are blended
+ * into them, so the hand-overs between films are frame-identical — one continuous camera.
+ */
+const JOIN = 14;
+const walkOf = key => (key === 'roof' ? 'R' : key === 'amenity' ? 'L1' : (+key.split('-')[0] % 2 === 0 ? { R1: 'A', R2: 'B', L: 'C' } : { R1: 'D', R2: 'E', L: 'F' })[key.split('-')[1]]);
+function web(src, frames, out, head = null, tail = null) {
+  const n = probeFrames(src), k = frames && n ? frames / n : 1, total = frames || n;
+  const base = [`scale=${W}:${H}:force_original_aspect_ratio=increase`, `crop=${W}:${H}`, k !== 1 ? `setpts=${k.toFixed(5)}*PTS` : null, `fps=${FPS}`, 'format=yuv420p'].filter(Boolean).join(',');
+  const inputs = ['-i', src], chain = [`[0:v]${base}[v0]`]; let last = 'v0', idx = 1;
+  const fit = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},format=yuv420p`;
+  if (head) { inputs.push('-loop', '1', '-i', head); chain.push(`[${idx}:v]${fit}[h]`, `[${last}][h]blend=all_expr='A*min(1\\,N/${JOIN})+B*(1-min(1\\,N/${JOIN}))':shortest=1[v${idx}]`); last = `v${idx}`; idx++; }
+  if (tail) { const t0 = total - 1 - JOIN; inputs.push('-loop', '1', '-i', tail); chain.push(`[${idx}:v]${fit}[t]`, `[${last}][t]blend=all_expr='A*(1-clip((N-${t0})/${JOIN}\\,0\\,1))+B*clip((N-${t0})/${JOIN}\\,0\\,1)':shortest=1[v${idx}]`); last = `v${idx}`; idx++; }
+  ff([...inputs, '-an', '-filter_complex', chain.join(';'), '-map', `[${last}]`, '-frames:v', String(total), '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-g', '24', out]);
 }
 const still = (src, out, last) => ff([...(last ? ['-sseof', '-0.08'] : []), '-i', src, '-frames:v', '1', '-vf', `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H}`, '-q:v', '3', '-update', '1', out]);
 
@@ -76,7 +88,11 @@ for (const shot of shots) {
     }
   } else if (shot.startsWith('dive-')) {
     const key = shot.slice(5), out = path.join(PUB, 'dive', key + '.mp4');
-    web(s.file, meta.frames, out); still(out, path.join(PUB, 'dive', key + '.jpg'), true);
+    const z = fs.existsSync(path.join(FR, 'zones.json')) ? JSON.parse(fs.readFileSync(path.join(FR, 'zones.json'))) : null;
+    const head = z ? path.join(PUB, 'orbit', `f${String(z.best[key]).padStart(3, '0')}.jpg`) : null;
+    const tail = path.join(PUB, 'walk', walkOf(key) + '.jpg');
+    web(s.file, meta.frames, out, head && fs.existsSync(head) ? head : null, fs.existsSync(tail) ? tail : null);
+    still(out, path.join(PUB, 'dive', key + '.jpg'), true);
   } else if (shot.startsWith('walk-')) {
     const key = shot.slice(5), out = path.join(PUB, 'walk', key + '.mp4');
     web(s.file, meta.frames, out); still(out, path.join(PUB, 'walk', key + '.jpg'), false);

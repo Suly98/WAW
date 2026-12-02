@@ -408,9 +408,9 @@ html[dir='rtl'] .rescard b { font-family: var(--ar); font-size: 1.05rem; }
 .show.moving .zones, .show:not(.stage-home) .zones { opacity: 0; }
 .show.moving .zones .zone, .show:not(.stage-home) .zones .zone { pointer-events: none; }
 .zcard.side-l { transform: translate(-100%, -50%); }
-.film { opacity: 0; z-index: 4; pointer-events: none; transition: opacity .5s ease; background: #0a0d14; }   /* the film starts on the very frame the tower stopped at; the blend hides grading differences */
-.film.on { opacity: 1; }
-.film.walk { z-index: 5; transition: opacity .45s ease; }
+.reel { opacity: 0; z-index: 4; pointer-events: none; transition: opacity .5s ease; background: #0a0d14; }   /* the film starts on the very frame the tower stopped at; the blend hides grading differences */
+.reel.on { opacity: 1; }
+.reel.walk { z-index: 5; transition: opacity .45s ease; }
 .cap { position: absolute; left: 50%; bottom: 8vh; transform: translateX(-50%); z-index: 7; text-align: center; opacity: 0; transition: opacity .6s ease; pointer-events: none; text-shadow: 0 2px 18px rgba(0, 0, 0, .65); }
 .cap.on { opacity: 1; }
 .cap small { display: block; font-size: .7rem; letter-spacing: .28em; text-transform: uppercase; color: var(--gold-2); }
