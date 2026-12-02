@@ -51,7 +51,7 @@ export function Showcase() {
   const ctl = useRef({ pos: C.start, vel: 0, drag: null as null | { x: number; pos: number; t: number; moved: boolean }, hovering: false, lastMove: 0, hold: false, turn: null as null | { from: number; to: number; t0: number; dur: number; done: () => void }, dirty: true, stage: 'home' as Stage, suppressClick: false });
   const imgs = useRef<(HTMLImageElement | null)[]>([]);
   const touch = useRef(false);
-  useEffect(() => { touch.current = window.matchMedia('(hover: none)').matches; }, []);
+  useEffect(() => { touch.current = window.matchMedia('(hover: none)').matches; if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) ctl.current.hold = true; }, []);
   ctl.current.stage = stage; ctl.current.hovering = !!hover;
 
   const picks = useMemo(() => {

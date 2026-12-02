@@ -126,9 +126,19 @@ export function cutPose(ctx: EngineContext, p: Pick): Pose {
   const doorAz = Math.atan2(t.door[0] - cx, t.door[1] - cz), d = wrap(doorAz - t.approach);
   const az = p.kind === 'unit' ? t.approach + Math.sign(d || 1) * Math.min(Math.abs(d) * 0.5, 1.65) : t.approach;
   const diag = Math.hypot(x1 - x0, z1 - z0), fov = 30, hfov = 2 * Math.atan(Math.tan((fov / 2) * (Math.PI / 180)) * (SIZE.w / SIZE.h));
-  const dist = ((p.kind === 'unit' ? 1.12 : 1.05) * (diag / 2)) / Math.tan(hfov / 2), el = (p.kind === 'roof' ? 48 : 56) * (Math.PI / 180);
-  const target = ctx.world(cx, t.y + 0.4, cz);
-  const pos = target.clone().add(V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(dist));
+  const el = (p.kind === 'roof' ? 44 : 48) * (Math.PI / 180), dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+  // frame the residence: back off until its walls fit with a margin, then centre it in the picture
+  const cam = new THREE.PerspectiveCamera(fov, SIZE.w / SIZE.h, 0.1, 2000), m = 0.3, top = t.y + (p.kind === 'roof' ? 1.4 : 2.1);
+  const corners = [x0 - m, x1 + m].flatMap(x => [z0 - m, z1 + m].flatMap(z => [ctx.world(x, t.y - 0.3, z), ctx.world(x, top, z)]));
+  let target = ctx.world(cx, t.y + 0.4, cz), dist = (0.9 * (diag / 2)) / Math.tan(hfov / 2);
+  const box = () => { cam.position.copy(target).addScaledVector(dir, dist); cam.lookAt(target); cam.updateMatrixWorld(); const ps = corners.map(c => c.clone().project(cam)); return { x0: Math.min(...ps.map(q => q.x)), x1: Math.max(...ps.map(q => q.x)), y0: Math.min(...ps.map(q => q.y)), y1: Math.max(...ps.map(q => q.y)) }; };
+  for (let k = 0; k < 4; k++) {
+    for (let j = 0; j < 60; j++) { const b = box(); if (b.x1 - b.x0 <= 1.78 && b.y1 - b.y0 <= 1.84) break; dist *= 1.04; }
+    const b = box(), right = V().setFromMatrixColumn(cam.matrixWorld, 0), up = V().setFromMatrixColumn(cam.matrixWorld, 1);
+    const halfW = dist * Math.tan(hfov / 2), halfH = dist * Math.tan((fov / 2) * (Math.PI / 180));
+    target = target.clone().addScaledVector(right, ((b.x0 + b.x1) / 2) * halfW * 0.9).addScaledVector(up, ((b.y0 + b.y1) / 2) * halfH * 0.9);
+  }
+  const pos = target.clone().addScaledVector(dir, dist);
   return { pos, target, fov, cut: p.kind === 'roof' ? 1e6 : t.y + (t.level === 0 ? 2.6 : 2.05), dissolve: 1, backdrop: 1, iso: isoOf(ctx, t, p.kind === 'roof'), focus: t.level, shadow: 34 };
 }
 
@@ -162,7 +172,7 @@ const mz = (s: Stop[]): Stop[] => s.map(q => ({ ...q, at: [q.at[0], 22.1 - q.at[
 const D_STOPS: Stop[] = [
   { at: [7.85, 5.75], look: [7.6, 2.6], room: 'Entrance' },                 // just inside the front door, facing the hallway
   { at: [6.5, 4.75], look: [6.0, 0.6], dwell: 1.2, room: 'Living & dining' },      // living & dining
-  { at: [4.45, 5.5], look: [2.2, 5.9], dwell: 0.9, room: 'Kitchen' },      // kitchen
+  { at: [5.5, 4.95], look: [2.2, 5.7], dwell: 0.9, room: 'Kitchen' },      // kitchen, through its door
   { at: [4.3, 2.9], look: [1.2, 1.5], dwell: 1.4, room: 'Bedroom' }        // bedroom
 ];
 export const STOPS: Record<string, { level: number; stops: Stop[] }> = {
@@ -253,7 +263,7 @@ export function walkPlan(ctx: EngineContext, key: string): WalkPlan {
   const stopIdx = [0];
   for (let k = 1; k < stops.length; k++) { const leg = astar(ctx, lv, pts[pts.length - 1], stops[k].at, r); pts = pts.concat(leg.slice(1)); stopIdx.push(pts.length - 1); }
   const last = stops[stops.length - 1], ly = Math.atan2(last.look[0] - last.at[0], last.look[1] - last.at[1]);
-  const end = pts[pts.length - 1]; pts.push([end[0] + Math.sin(ly) * 0.35, end[1] + Math.cos(ly) * 0.35]);   // settle forward into the last room
+  const end = pts[pts.length - 1]; pts.push([end[0] + Math.sin(ly) * 0.25, end[1] + Math.cos(ly) * 0.25]);   // settle forward into the last room
   const cum = [0]; for (let q = 1; q < pts.length; q++) cum.push(cum[q - 1] + Math.hypot(pts[q][0] - pts[q - 1][0], pts[q][1] - pts[q - 1][1]));
   const S = cum[cum.length - 1], sStop = stopIdx.map(q => cum[q]);
   const at = (s: number): [number, number] => { s = Math.min(S, Math.max(0, s)); let q = 1; while (q < cum.length - 1 && cum[q] < s) q++; const t = (s - cum[q - 1]) / Math.max(1e-6, cum[q] - cum[q - 1]); return [pts[q - 1][0] + (pts[q][0] - pts[q - 1][0]) * t, pts[q - 1][1] + (pts[q][1] - pts[q - 1][1]) * t]; };
@@ -266,8 +276,8 @@ export function walkPlan(ctx: EngineContext, key: string): WalkPlan {
   const X: number[] = [], Z: number[] = [], YAW: number[] = [];
   const viewYaw = (k: number) => Math.atan2(stops[k].look[0] - stops[k].at[0], stops[k].look[1] - stops[k].at[1]);
   // walking pace is raised (to a brisk glide) when the route would not fit one 15 s film with its entry
-  const budget = (15 * FPS - WALK_ENTRY - FPS * 0.6 - 4) / FPS;
-  const timeAt = (sp: number) => { let s = 0, t = 0; while (s < S && t < 60) { s += Math.max(0.004, (sp * slowAt(s) * Math.max(0.08, smoother(t / 0.9)) * Math.max(0.12, smoother((S - s) / 1.0))) / FPS); t += 1 / FPS; } return t; };
+  const budget = (15 * FPS - WALK_ENTRY - FPS * 0.4 - 4) / FPS;
+  const timeAt = (sp: number) => { let s = 0, t = 0; while (s < S && t < 60) { s += Math.max(0.004, (sp * slowAt(s) * Math.max(0.08, smoother(t / 0.9)) * Math.max(0.35, smoother((S - s) / 0.7))) / FPS); t += 1 / FPS; } return t; };
   let speed = SPEED; for (let k = 0; k < 12 && timeAt(speed) > budget && speed < 1.75; k++) speed *= 1.06;
   let s = 0, t = 0;
   const stopFrames = stops.map(() => -1);
@@ -280,10 +290,10 @@ export function walkPlan(ctx: EngineContext, key: string): WalkPlan {
     const yaw = pathYaw + wrap(viewYaw(kBest) - pathYaw) * smoother(wBest * 1.15);
     X.push(x); Z.push(z); YAW.push(yaw);
     if (s >= S) break;
-    const v = speed * slowAt(s) * Math.max(0.08, smoother(t / 0.9)) * Math.max(0.12, smoother((S - s) / 1.0));
+    const v = speed * slowAt(s) * Math.max(0.08, smoother(t / 0.9)) * Math.max(0.35, smoother((S - s) / 0.7));
     s = Math.min(S, s + Math.max(0.004, v / FPS)); t += 1 / FPS;
   }
-  for (let k = 0; k < FPS * 0.6; k++) { X.push(X[X.length - 1]); Z.push(Z[Z.length - 1]); YAW.push(YAW[YAW.length - 1]); }   // let the last view breathe
+  for (let k = 0; k < FPS * 0.4; k++) { X.push(X[X.length - 1]); Z.push(Z[Z.length - 1]); YAW.push(YAW[YAW.length - 1]); }   // let the last view breathe
   for (let i = 1; i < YAW.length; i++) YAW[i] = YAW[i - 1] + wrap(YAW[i] - YAW[i - 1]);
   const ys = gauss(YAW, 10), xs = gauss(X, 3), zs = gauss(Z, 3);
   const pos = xs.map((x, i) => ctx.world(x, y + EYE, zs[i]));

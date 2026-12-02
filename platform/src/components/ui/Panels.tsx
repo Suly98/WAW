@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useStore } from '@/state/store';
 import { flatName, levelLabel, money, num, t, viewName } from '@/i18n';
 import { CURRENCY, LEVELS, ROOF_LEVEL, TYPES, typeAt, unitId, type Slot } from '@/config/showcase';
+import CINEMA from '@/config/cinema.json';
 import { whatsappLink } from './links';
 import type { Unit } from '@/engine/types';
 
@@ -126,19 +127,21 @@ export function Booking() {
 }
 
 /* ---------------- show residences: the 24 on the building film, for touch screens and quick access ---------------- */
+/** the furnished model of a residence (last frame of its dive) */
+const Thumb = ({ k }: { k: string }) => <img className="thumb" src={`/media/dive/${k}.jpg?v=${(CINEMA as { version: string }).version}`} alt="" loading="lazy" onError={e => ((e.target as HTMLImageElement).style.visibility = 'hidden')} />;
 export function Residences() {
   const lang = useStore(s => s.lang), units = useStore(s => s.units), set = useStore(s => s.set);
   const open = (key: string) => set({ panel: null, selected: key });
   return (
     <Sheet title={t(lang, 'residences')} wide testid="residences">
       <div className="resgrid">
-        <button className="rescard" onClick={() => open('roof')} data-testid="res-roof"><small>{t(lang, 'roof')}</small><b>{t(lang, 'roofGarden')}</b><span>{t(lang, 'roofDesc')}</span></button>
-        <button className="rescard" onClick={() => open('amenity')} data-testid="res-amenity"><small>{levelLabel(lang, 1, ROOF)}</small><b>{t(lang, 'amenityTitle')}</b><span>{t(lang, 'amenityDesc')}</span></button>
+        <button className="rescard" onClick={() => open('roof')} data-testid="res-roof"><Thumb k="roof" /><small>{t(lang, 'roof')}</small><b>{t(lang, 'roofGarden')}</b><span>{t(lang, 'roofDesc')}</span></button>
+        <button className="rescard" onClick={() => open('amenity')} data-testid="res-amenity"><Thumb k="amenity" /><small>{levelLabel(lang, 1, ROOF)}</small><b>{t(lang, 'amenityTitle')}</b><span>{t(lang, 'amenityDesc')}</span></button>
         {LEVELS.flatMap(level => (['R1', 'R2', 'L'] as Slot[]).map(slot => {
           const type = typeAt(level, slot), tp = TYPES[type], u = units.find(x => x.id === unitId(level, type));
           return (
             <button key={level + slot} className="rescard" onClick={() => open(`${level}-${slot}`)} data-testid={`res-${level}-${slot}`}>
-              <small>{levelLabel(lang, level, ROOF)}</small><b>{flatName(lang, tp.flat)}</b>
+              <Thumb k={`${level}-${slot}`} /><small>{levelLabel(lang, level, ROOF)}</small><b>{flatName(lang, tp.flat)}</b>
               <span>{num(lang, tp.bedrooms)} {t(lang, 'bedroom')} · {num(lang, tp.area, 1)} {t(lang, 'sqm')}</span>
               {u && <em className={`s-${u.status}`}>{u.status === 'sold' ? t(lang, 'sold') : money(lang, u.price, CURRENCY)}</em>}
             </button>

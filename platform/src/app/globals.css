@@ -427,3 +427,4 @@ html[dir='rtl'] .walk-bar i { margin-inline-start: auto; }
 html[dir='rtl'] .model-ui.end { background: linear-gradient(270deg, rgba(8, 12, 26, .82) 0%, rgba(8, 12, 26, .38) 34%, rgba(8, 12, 26, .08) 60%), linear-gradient(0deg, rgba(8, 12, 26, .72) 0%, rgba(8, 12, 26, 0) 26%); }
 .home-hint .spin { display: inline-block; margin-inline-end: 6px; font-size: 1rem; vertical-align: -1px; }
 @media (max-width: 900px) { .cap { bottom: 18vh; } .walk-bar { bottom: 20px; } .tour-chips { bottom: 40px; } }
+.rescard .thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #0d1a3a; margin-bottom: 8px; }

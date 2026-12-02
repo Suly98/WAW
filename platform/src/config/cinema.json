@@ -1,5 +1,5 @@
 {
- "version": "mx6gmitx",
+ "version": "mx6jaqkd",
  "frames": 240,
  "size": {
   "w": 1280,
@@ -34,8 +34,52 @@
   "2-R2": 30,
   "amenity": 0
  },
- "walks": {},
+ "walks": {
+  "D": {
+   "duration": 12.5,
+   "stops": [
+    {
+     "room": "Entrance",
+     "t": 2.42
+    },
+    {
+     "room": "Living & dining",
+     "t": 4.08
+    },
+    {
+     "room": "Kitchen",
+     "t": 5.83
+    },
+    {
+     "room": "Bedroom",
+     "t": 9.17
+    }
+   ]
+  },
+  "A": {
+   "duration": 14.5,
+   "stops": [
+    {
+     "room": "Entrance",
+     "t": 2.42
+    },
+    {
+     "room": "Living & dining",
+     "t": 4.83
+    },
+    {
+     "room": "Kitchen",
+     "t": 7.88
+    },
+    {
+     "room": "Bedroom",
+     "t": 11.17
+    }
+   ]
+  }
+ },
  "photoreal": {
-  "orbit": false
+  "orbit": true,
+  "walk-D": false
  }
 }
