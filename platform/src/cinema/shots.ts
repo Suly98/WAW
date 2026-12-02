@@ -181,14 +181,14 @@ export const STOPS: Record<string, { level: number; stops: Stop[] }> = {
   E: { level: 7, stops: [
     { at: [7.85, 13.4], look: [4.5, 13.2], room: 'Entrance' },
     { at: [5.3, 13.7], look: [2.4, 12.2], dwell: 1.2, room: 'Living & dining' },
-    { at: [3.0, 12.3], look: [0.6, 12.2], dwell: 0.9, room: 'Kitchen' },
+    { at: [4.3, 13.3], look: [0.7, 12.4], dwell: 0.9, room: 'Kitchen' },      // the open kitchen beyond the dining table
     { at: [5.2, 9.7], look: [2.0, 8.4], dwell: 1.4, room: 'Bedroom' }
   ] },
   A: { level: 6, stops: [
     { at: [11.25, 16.45], look: [15, 16.5], room: 'Entrance' },
     { at: [13.1, 17.6], look: [12.6, 21.2], dwell: 1.2, room: 'Living & dining' },      // living & dining
     { at: [15.55, 16.75], look: [16.0, 20.2], dwell: 0.9, room: 'Kitchen' },    // kitchen, seen from its opening on the hall
-    { at: [18.1, 17.6], look: [20.2, 19.0], dwell: 1.4, room: 'Bedroom' }       // bedroom
+    { at: [17.95, 18.75], look: [19.9, 16.5], dwell: 1.4, room: 'Bedroom' }     // bedroom: the bed against the north wall, window to the right
   ] },
   B: { level: 6, stops: [
     { at: [11.3, 13.2], look: [15, 13.6], room: 'Entrance' },
@@ -200,7 +200,7 @@ export const STOPS: Record<string, { level: number; stops: Stop[] }> = {
     { at: [13.3, 4.6], look: [12.4, 0.9], dwell: 1.1, room: 'Living & dining' },        // living & dining
     { at: [15.55, 5.35], look: [16.0, 1.8], dwell: 0.8, room: 'Kitchen' },      // kitchen from the hall
     { at: [16.5, 6.0], look: [19.6, 7.9], dwell: 0.8, room: 'Bedroom 2' },        // second bedroom from its door
-    { at: [18.0, 4.6], look: [20.2, 2.8], dwell: 1.2, room: 'Bedroom 1' }         // main bedroom
+    { at: [17.85, 3.0], look: [19.7, 5.5], dwell: 1.2, room: 'Bedroom 1' }        // main bedroom: the bed against the south wall
   ] },
   R: { level: ROOF_LEVEL, stops: [
     { at: [9.85, 5.3], look: [10.5, 9], room: 'Entrance' },
@@ -209,10 +209,10 @@ export const STOPS: Record<string, { level: number; stops: Stop[] }> = {
     { at: [12.4, 14.6], look: [15.2, 18.6], dwell: 1.2, room: 'Roof garden' }       // garden
   ] },
   L1: { level: 1, stops: [
-    { at: [7.85, 13.4], look: [3.5, 12.8], room: 'Entrance' },                   // inside the men's prayer room door
-    { at: [5.4, 12.6], look: [1.4, 12.0], dwell: 1.2, room: 'Prayer room' },        // prayer hall
-    { at: [9.6, 13.3], look: [13.0, 13.3], dwell: 0.5, room: 'Corridor & lifts' },       // across the lobby
-    { at: [13.6, 13.4], look: [19.0, 14.4], dwell: 1.3, room: 'Gym' }       // gym
+    { at: [11.25, 5.45], look: [14.0, 4.0], room: 'Entrance' },                     // inside the gym door
+    { at: [12.9, 5.3], look: [13.0, 0.6], dwell: 1.3, room: 'Cardio hall' },        // down the row of treadmills and bikes
+    { at: [9.6, 9.2], look: [9.6, 13.0], dwell: 0.4, room: 'Corridor & lifts' },    // back across the lobby
+    { at: [8.1, 13.4], look: [2.0, 12.6], dwell: 1.3, room: 'Prayer room' }         // the men's prayer room, facing the qibla wall
   ] }
 };
 export const WALK_ENTRY = 58;    // frames of the swoop from the model down to the front door
@@ -286,7 +286,7 @@ export function walkPlan(ctx: EngineContext, key: string): WalkPlan {
     sStop.forEach((v, k) => { if (stopFrames[k] < 0 && s >= v - 0.6) stopFrames[k] = X.length; });
     const ahead = P(Math.min(S, s + 1.8)), pathYaw = s < S - 0.05 ? Math.atan2(ahead[0] - x, ahead[1] - z) : (YAW.length ? YAW[YAW.length - 1] : viewYaw(0));
     let wBest = 0, kBest = 0;
-    stops.forEach((_, k) => { const d = s - sStop[k], w = k === stops.length - 1 && d > 0 ? 1 : k === 0 ? Math.exp(-((s / 0.9) ** 2)) : Math.exp(-((d / 1.05) ** 2)); if (w > wBest) { wBest = w; kBest = k; } });
+    stops.forEach((_, k) => { const d = s - sStop[k], w = k === stops.length - 1 && d > 0 ? 1 : k === 0 ? Math.exp(-((s / 0.7) ** 2)) : Math.exp(-((d / (d < 0 ? 1.05 : 0.45)) ** 2)); if (w > wBest) { wBest = w; kBest = k; } });   // leaving a room the view swings back to the way ahead quickly
     const yaw = pathYaw + wrap(viewYaw(kBest) - pathYaw) * smoother(wBest * 1.15);
     X.push(x); Z.push(z); YAW.push(yaw);
     if (s >= S) break;

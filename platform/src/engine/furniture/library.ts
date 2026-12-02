@@ -129,10 +129,10 @@ export const ITEMS: Record<string, ItemDef> = {
       P('cyl', 'lampBody', 0.05, 0.8, -0.2, 0.12, 0.02, 0.12); P('cyl', 'shade', 0.05, 0.89, -0.2, 0.09, 0.16, 0.09); P('cyl', 'lampBody', 0.05, 0.98, -0.2, 0.12, 0.02, 0.12);
       P.lamp(0.05, 0.9, -0.2);
     } else { // pendant lamp
-      P.pend('cyl', 'lampBody', 0, (ceil + 1.62) / 2, 0, 0.012, ceil - 1.62, 0.012);
+      P.pend('cyl', 'lampBody', 0, (ceil + 1.98) / 2, 0, 0.012, ceil - 1.98, 0.012);   // hung ~1 m above the table: clear of a standing eye line
       P.pend('cyl', 'lampBody', 0, ceil - 0.01, 0, 0.12, 0.02, 0.12);
-      if (S === 'family') P.pend('sph', 'shade', 0, 1.5, 0, 0.42, 0.36, 0.42); else P.pend('shade', 'shade', 0, 1.5, 0, S === 'luxury' ? 0.5 : 0.44, 0.26, S === 'luxury' ? 0.5 : 0.44);
-      P.lamp(0, 1.4, 0);
+      if (S === 'family') P.pend('sph', 'shade', 0, 1.86, 0, 0.42, 0.36, 0.42); else P.pend('shade', 'shade', 0, 1.86, 0, S === 'luxury' ? 0.5 : 0.44, 0.26, S === 'luxury' ? 0.5 : 0.44);
+      P.lamp(0, 1.76, 0);
     }
   } },
   bed: { size: (_o: any) => [2.5, 2.1], solid: true, parts(o: any, S: string, P: any) {
@@ -379,7 +379,7 @@ ITEMS.dining.hi = (o: any, S: string, P: any) => {
   P.model('vase', null, -0.35, 0.765, 0, 0); for (let i = 0; i < 3; i++) P('sph', i === 1 ? 'fabric3' : 'shade', -0.35 + (i - 1) * 0.045, 1.05 + (i % 2) * 0.03, (i % 2 ? 0.03 : -0.02), 0.065, 0.06, 0.065);
   P.model('bowl', null, 0.3, 0.765, 0.05, 0); [['fruitA', -0.05, 0.02], ['fruitB', 0.06, 0.03], ['fruitC', 0, -0.05], ['fruitA', 0.02, 0.05]].forEach(([m, dx, dz]: any, i) => P('sph', m, 0.3 + dx, 0.85 + (i === 3 ? 0.04 : 0), 0.05 + dz, 0.085, 0.08, 0.085));
   if (o.nopendant) { P('cyl', 'lampBody', 0.05, 0.8, -0.2, 0.12, 0.02, 0.12); P('cyl', 'shade', 0.05, 0.89, -0.2, 0.09, 0.16, 0.09); P.lamp(0.05, 0.9, -0.2); }
-  else { P.pend('cyl', 'lampBody', 0, (ceil + 1.66) / 2, 0, 0.01, ceil - 1.66, 0.01); P.pend('cyl', 'lampBody', 0, ceil - 0.01, 0, 0.12, 0.02, 0.12); P.pendModel('lamp_pendant', 0, 1.52, 0, S === 'luxury' ? 1.15 : 1); P.lamp(0, 1.4, 0); }
+  else { P.pend('cyl', 'lampBody', 0, (ceil + 2.02) / 2, 0, 0.01, ceil - 2.02, 0.01); P.pend('cyl', 'lampBody', 0, ceil - 0.01, 0, 0.12, 0.02, 0.12); P.pendModel('lamp_pendant', 0, 1.88, 0, S === 'luxury' ? 1.15 : 1); P.lamp(0, 1.76, 0); }
 };
 ITEMS.bed.hi = (o: any, S: string, P: any) => {
   if (S === 'luxury') { P.r('fabric', 0, 0.2, 0.02, 1.76, 0.3, 2.1, 0.05); for (let i = 0; i < 7; i++) P('cyl', 'fabric', -0.84 + i * 0.28, 0.8, -1.02, 0.27, 1.2, 0.12); }
