@@ -38,7 +38,7 @@ export function Home() {
   const lv = hoverLevel, list = lv !== null ? units.filter(u => u.level === lv) : [], avail = list.filter(u => u.status === 'available');
   return (
     <section className={`home ${show ? 'show' : ''}`} data-testid="home" aria-hidden={!show}>
-      <video ref={video} className="home-video" src={HERO_VIDEO} poster={HERO_IMAGE} muted loop playsInline autoPlay preload="auto" />
+      <video ref={video} className="home-video" src={HERO_VIDEO || undefined} poster={HERO_IMAGE} muted loop playsInline autoPlay preload="auto" />
       <div className="home-shade" />
       <div className="home-copy">
         <p className="eyebrow">{t(lang, 'tagline')}</p>

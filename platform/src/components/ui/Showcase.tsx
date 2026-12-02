@@ -18,7 +18,7 @@ import { whatsappLink } from './links';
  */
 type Pick = { kind: 'unit'; level: number; slot: Slot; type: string } | { kind: 'roof' } | { kind: 'amenity' };
 type Stage = 'home' | 'turn' | 'dive' | 'model' | 'tour' | 'end';
-interface Cinema { version: string; frames: number; size: { w: number; h: number }; start: number; best: Record<string, number>; walks: Record<string, { duration: number; stops: { room: string; t: number }[] }> }
+interface Cinema { version: string; frames: number; size: { w: number; h: number }; start: number; best: Record<string, number>; ready?: string[]; walks: Record<string, { duration: number; stops: { room: string; t: number }[] }> }
 const C = CINEMA as Cinema;
 const N = C.frames, IW = C.size.w, IH = C.size.h;
 const keyOf = (p: Pick) => (p.kind === 'unit' ? `${p.level}-${p.slot}` : p.kind);
@@ -58,7 +58,7 @@ export function Showcase() {
     const list: Pick[] = [{ kind: 'roof' }];
     for (const level of LEVELS) for (const slot of ['L', 'R1', 'R2'] as Slot[]) list.push({ kind: 'unit', level, slot, type: typeAt(level, slot) });
     list.push({ kind: 'amenity' });
-    return list;
+    return C.ready ? list.filter(p => C.ready!.includes(keyOf(p))) : list;   // only residences whose films are published
   }, []);
   const unitOf = (p: Pick | null) => (p && p.kind === 'unit' ? units.find(u => u.id === unitId(p.level, p.type)) : undefined);
 

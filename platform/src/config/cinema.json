@@ -1,5 +1,5 @@
 {
- "version": "mx6lelf0",
+ "version": "mx6pjrgb",
  "frames": 240,
  "size": {
   "w": 1280,
@@ -57,6 +57,27 @@
    ]
   },
   "A": {
+   "duration": 14.75,
+   "stops": [
+    {
+     "room": "Entrance",
+     "t": 2.42
+    },
+    {
+     "room": "Living & dining",
+     "t": 4.75
+    },
+    {
+     "room": "Kitchen",
+     "t": 7.58
+    },
+    {
+     "room": "Bedroom",
+     "t": 11.58
+    }
+   ]
+  },
+  "B": {
    "duration": 14.5,
    "stops": [
     {
@@ -65,15 +86,11 @@
     },
     {
      "room": "Living & dining",
-     "t": 4.83
-    },
-    {
-     "room": "Kitchen",
-     "t": 7.88
+     "t": 4.79
     },
     {
      "room": "Bedroom",
-     "t": 11.17
+     "t": 11.38
     }
    ]
   }
@@ -83,6 +100,22 @@
   "walk-D": true,
   "dive-7-R1": true,
   "dive-5-R1": false,
-  "dive-9-R1": false
- }
+  "dive-9-R1": false,
+  "dive-3-R1": false,
+  "walk-A": true,
+  "dive-6-R1": false,
+  "dive-8-R1": false,
+  "dive-2-R1": false,
+  "dive-4-R1": false
+ },
+ "ready": [
+  "9-R1",
+  "8-R1",
+  "7-R1",
+  "6-R1",
+  "5-R1",
+  "4-R1",
+  "3-R1",
+  "2-R1"
+ ]
 }

@@ -211,8 +211,7 @@ export const STOPS: Record<string, { level: number; stops: Stop[] }> = {
   L1: { level: 1, stops: [
     { at: [11.25, 5.45], look: [14.0, 4.0], room: 'Entrance' },                     // inside the gym door
     { at: [12.9, 5.3], look: [13.0, 0.6], dwell: 1.3, room: 'Cardio hall' },        // down the row of treadmills and bikes
-    { at: [9.6, 9.2], look: [9.6, 13.0], dwell: 0.4, room: 'Corridor & lifts' },    // back across the lobby
-    { at: [8.1, 13.4], look: [2.0, 12.6], dwell: 1.3, room: 'Prayer room' }         // the men's prayer room, facing the qibla wall
+    { at: [16.3, 5.4], look: [20.4, 3.4], dwell: 1.5, room: 'Gym' }                 // on through the open gym to the windows
   ] }
 };
 export const WALK_ENTRY = 58;    // frames of the swoop from the model down to the front door

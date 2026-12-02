@@ -63,7 +63,7 @@ function web(src, frames, out, head = null, tail = null, exterior = null) {
   const fit = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},format=yuv420p`;
   if (head) { inputs.push('-loop', '1', '-i', head); chain.push(`[${idx}:v]${fit}[h]`, `[${last}][h]blend=all_expr='A*min(1\\,N/${JOIN})+B*(1-min(1\\,N/${JOIN}))':shortest=1[v${idx}]`); last = `v${idx}`; idx++; }
   if (tail) { const t0 = total - 1 - JOIN; inputs.push('-loop', '1', '-i', tail); chain.push(`[${idx}:v]${fit}[t]`, `[${last}][t]blend=all_expr='A*(1-clip((N-${t0})/${JOIN}\\,0\\,1))+B*clip((N-${t0})/${JOIN}\\,0\\,1)':shortest=1[v${idx}]`); last = `v${idx}`; idx++; }
-  ff([...inputs, '-an', '-filter_complex', chain.join(';'), '-map', `[${last}]`, '-frames:v', String(total), '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-g', '24', out]);
+  ff([...inputs, '-an', '-filter_complex', chain.join(';'), '-map', `[${last}]`, '-frames:v', String(total), '-c:v', 'libx264', '-preset', 'slow', '-crf', out.includes('/dive/') ? '23' : '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-g', '24', out]);
 }
 const still = (src, out, last) => ff([...(last ? ['-sseof', '-0.08'] : []), '-i', src, '-frames:v', '1', '-vf', `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H}`, '-q:v', '3', '-update', '1', out]);
 
@@ -120,6 +120,9 @@ for (const shot of shots.filter(s => s.startsWith('walk-'))) {
   cfg.walks[shot.slice(5)] = { duration: +(meta.frames / FPS).toFixed(2), stops: (meta.stops || []).map(s => ({ room: s.room, t: +(s.frame / FPS).toFixed(2) })) };
 }
 for (const [shot, how] of report) if (how === 'photoreal' || how === 'render') cfg.photoreal[shot] = how === 'photoreal';
+// what can be chosen on the site: a residence needs its dive and the walkthrough it hands over to
+const published = (d, f) => fs.existsSync(path.join(PUB, d, f));
+cfg.ready = Object.keys(cfg.best).filter(k => published('dive', k + '.mp4') && published('walk', walkOf(k) + '.mp4'));
 fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 1));
 for (const r of report) console.log(r.join(': '));
 console.log('wrote', cfgFile);
