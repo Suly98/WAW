@@ -1,5 +1,5 @@
 {
- "version": "mx6sue7w",
+ "version": "mx6t8d16",
  "frames": 240,
  "size": {
   "w": 1280,
@@ -181,6 +181,23 @@
      "t": 11.96
     }
    ]
+  },
+  "L1": {
+   "duration": 11.04,
+   "stops": [
+    {
+     "room": "Entrance",
+     "t": 2.42
+    },
+    {
+     "room": "Cardio hall",
+     "t": 3.79
+    },
+    {
+     "room": "Gym",
+     "t": 7.71
+    }
+   ]
   }
  },
  "photoreal": {
@@ -215,9 +232,13 @@
   "dive-5-L": false,
   "dive-7-L": false,
   "dive-9-L": false,
-  "walk-R": false
+  "walk-R": false,
+  "walk-L1": false,
+  "dive-amenity": false,
+  "dive-roof": false
  },
  "ready": [
+  "roof",
   "9-L",
   "9-R1",
   "9-R2",
@@ -241,6 +262,7 @@
   "3-R2",
   "2-L",
   "2-R1",
-  "2-R2"
+  "2-R2",
+  "amenity"
  ]
 }
