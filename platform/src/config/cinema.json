@@ -1,5 +1,5 @@
 {
- "version": "mx6s6zrj",
+ "version": "mx6sue7w",
  "frames": 240,
  "size": {
   "w": 1280,
@@ -160,6 +160,27 @@
      "t": 9.71
     }
    ]
+  },
+  "R": {
+   "duration": 14.63,
+   "stops": [
+    {
+     "room": "Entrance",
+     "t": 2.42
+    },
+    {
+     "room": "Roof lounge",
+     "t": 4.79
+    },
+    {
+     "room": "Roof dining",
+     "t": 8.04
+    },
+    {
+     "room": "Roof garden",
+     "t": 11.96
+    }
+   ]
   }
  },
  "photoreal": {
@@ -189,24 +210,33 @@
   "dive-5-R2": false,
   "dive-7-R2": false,
   "dive-9-R2": false,
-  "walk-F": false
+  "walk-F": true,
+  "dive-3-L": false,
+  "dive-5-L": false,
+  "dive-7-L": false,
+  "dive-9-L": false,
+  "walk-R": false
  },
  "ready": [
+  "9-L",
   "9-R1",
   "9-R2",
   "8-L",
   "8-R1",
   "8-R2",
+  "7-L",
   "7-R1",
   "7-R2",
   "6-L",
   "6-R1",
   "6-R2",
+  "5-L",
   "5-R1",
   "5-R2",
   "4-L",
   "4-R1",
   "4-R2",
+  "3-L",
   "3-R1",
   "3-R2",
   "2-L",
