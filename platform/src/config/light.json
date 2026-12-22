@@ -1,6 +1,9 @@
 {
- "version": "mxypid1b",
- "lights": [],
+ "version": "mxyprfb1",
+ "lights": [
+  "sunset",
+  "night"
+ ],
  "opening": {
   "land": 192
  }

@@ -391,7 +391,7 @@ export function Showcase() {
             const on = !!hover && keyOf(hover) === keyOf(p);
             return (
               <g key={keyOf(p)} className={`zone ${on ? 'on' : ''}`} data-testid={`zone-${keyOf(p)}`} tabIndex={stage === 'home' ? 0 : -1} role="button" aria-label={p.kind === 'unit' ? `${levelLabel(lang, p.level, ROOF_LEVEL)} ${title(p)}` : title(p)}
-                onPointerEnter={e => { if (e.pointerType === 'mouse') enter(p); }} onPointerLeave={e => { if (e.pointerType === 'mouse') leave(); }} onFocus={() => enter(p)} onPointerDown={e => press(p, e)} onClick={e => click(p, e)} onKeyDown={e => { if (e.key === 'Enter') start(p); }}>
+                onPointerEnter={e => { if (e.pointerType === 'mouse' && !window.matchMedia('(hover: none)').matches) enter(p); }} onPointerLeave={e => { if (e.pointerType === 'mouse') leave(); }} onFocus={() => enter(p)} onPointerDown={e => press(p, e)} onClick={e => click(p, e)} onKeyDown={e => { if (e.key === 'Enter') start(p); }}>
                 {polys.map((q, i) => <polygon key={i} points={q.map(v => v.join(',')).join(' ')} />)}
               </g>
             );

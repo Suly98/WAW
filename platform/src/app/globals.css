@@ -475,3 +475,4 @@ html[dir='rtl'] .sunpath svg { transform: scaleX(-1); }
 .sun-names { display: flex; justify-content: space-between; margin-top: 4px; } .sun-names button { font-size: .78rem; color: inherit; padding: 6px 4px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
 @media (max-width: 1180px) { .show .home-hint { display: none; } }
 @media (max-width: 760px) { .sound { bottom: auto; top: 74px; inset-inline-start: 14px; padding: .5em 1em; } .sunpath { bottom: 12px; } .show .home-copy { bottom: 128px; } .show .home-hint { display: none; } }
+@media (max-width: 900px) { .show.has-hover .sunpath, .show.has-hover .sound { opacity: 0; pointer-events: none; } }
