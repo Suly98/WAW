@@ -2,7 +2,7 @@ import type { Lang } from '@/state/store';
 
 const en = {
   brand: 'Kuthban 1', tagline: 'Residences · Muscat',
-  dragHint: 'Drag to turn the tower · point at a residence', dragHintTouch: 'Drag to turn the tower · tap a residence', startsIn: 'Walkthrough in', replay: 'Watch again', backTower: 'Back to the tower', enterResidence: 'Enter the residence', walkStart: 'Start the walkthrough',
+  dragHint: 'Drag to turn · scroll to move in · point at a residence', dragHintTouch: 'Drag to turn the tower · tap a residence', startsIn: 'Walkthrough in', replay: 'Watch again', nextRes: 'Next residence', backTower: 'Back to the tower', enterResidence: 'Enter the residence', walkStart: 'Start the walkthrough',
   heroTitle: 'Kuthban 1', heroSub: 'Forty-eight residences above boutique shops, with a private gym, prayer rooms and a roof terrace.',
   explore: 'View residences', film: 'Watch the film', tourBuilding: 'Building tour', availability: 'Availability', favorites: 'Favourites', compare: 'Compare', contact: 'Enquire',
   settings: 'Display', skipIntro: 'Skip intro', whole: 'Whole building', roof: 'Roof terrace', ground: 'Ground floor', level: 'Level',
@@ -29,7 +29,7 @@ const en = {
 type Dict = typeof en;
 const ar: Dict = {
   brand: 'كثبان ١', tagline: 'شقق سكنية · مسقط',
-  dragHint: 'اسحب لتدوير البرج · مرّر المؤشر على أي شقة', dragHintTouch: 'اسحب لتدوير البرج · المس أي شقة', startsIn: 'تبدأ الجولة خلال', replay: 'شاهد مرة أخرى', backTower: 'العودة إلى البرج', enterResidence: 'ادخل الشقة', walkStart: 'ابدأ الجولة',
+  dragHint: 'اسحب للتدوير · العجلة للتقريب · أشّر على أي شقة', dragHintTouch: 'اسحب لتدوير البرج · المس أي شقة', startsIn: 'تبدأ الجولة خلال', replay: 'شاهد مرة أخرى', nextRes: 'الشقة التالية', backTower: 'العودة إلى البرج', enterResidence: 'ادخل الشقة', walkStart: 'ابدأ الجولة',
   heroTitle: 'كثبان ١', heroSub: 'ثمانٍ وأربعون شقة فوق محلات راقية، مع نادٍ رياضي خاص ومصلى وسطح للسكان.',
   explore: 'استكشف الشقق', film: 'شاهد الفيلم', tourBuilding: 'جولة في المبنى', availability: 'الوحدات المتاحة', favorites: 'المفضلة', compare: 'المقارنة', contact: 'استفسار',
   settings: 'العرض', skipIntro: 'تخطي المقدمة', whole: 'المبنى كاملاً', roof: 'السطح', ground: 'الطابق الأرضي', level: 'الطابق',

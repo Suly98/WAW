@@ -106,6 +106,15 @@ for (const shot of shots) {
   report.push([shot, s.hf ? 'photoreal' : 'render']);
 }
 
+/* the way back: every film also runs outwards, so leaving a residence is the same unbroken camera move */
+const outOf = (from, to, speed, blur) => {
+  if (!fs.existsSync(from) || (fs.existsSync(to) && fs.statSync(to).mtimeMs > fs.statSync(from).mtimeMs)) return;
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  ff(['-i', from, '-an', '-vf', `reverse,${blur ? 'tmix=frames=2,' : ''}setpts=PTS/${speed},fps=${FPS}`, '-c:v', 'libx264', '-preset', 'medium', '-crf', '25', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-g', '12', to]);
+};
+for (const f of fs.readdirSync(path.join(PUB, 'dive')).filter(f => f.endsWith('.mp4'))) if (!only || only.has('dive-' + f.slice(0, -4))) outOf(path.join(PUB, 'dive', f), path.join(PUB, 'dive-out', f), 1.4, false);
+for (const f of fs.readdirSync(path.join(PUB, 'walk')).filter(f => f.endsWith('.mp4'))) if (!only || only.has('walk-' + f.slice(0, -4))) outOf(path.join(PUB, 'walk', f), path.join(PUB, 'walk-out', f), 2, true);
+
 /* config for the site */
 const zfile = path.join(FR, 'zones.json'), cfgFile = 'src/config/cinema.json';
 const prev = fs.existsSync(cfgFile) ? JSON.parse(fs.readFileSync(cfgFile)) : {};

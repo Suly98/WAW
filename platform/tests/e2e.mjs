@@ -33,6 +33,7 @@ ok('The 360° tower is served: every orbit frame and its facade zones', (await s
 const READY = CIN.ready || KEYS, ALL = READY.length === KEYS.length;
 const WALK = k => (k === 'roof' ? 'R' : k === 'amenity' ? 'L1' : (+k.split('-')[0] % 2 === 0 ? { R1: 'A', R2: 'B', L: 'C' } : { R1: 'D', R2: 'E', L: 'F' })[k.split('-')[1]]);
 { const missing = []; for (const k of READY) if (!(await served(`/media/dive/${k}.mp4`)) || !(await served(`/media/dive/${k}.jpg`)) || !(await served(`/media/walk/${WALK(k)}.mp4`)) || !CIN.walks[WALK(k)]) missing.push(k); ok(`Every published residence has its dive, model still and walkthrough (${READY.length} of 26${ALL ? '' : ' published so far'})`, READY.length > 0 && missing.length === 0, missing.join(' ')); }
+{ const missing = []; for (const k of READY) if (!(await served(`/media/dive-out/${k}.mp4`)) || !(await served(`/media/walk-out/${WALK(k)}.mp4`))) missing.push(k); ok('Every published residence also has its fly-out films', missing.length === 0, missing.join(' ')); }
 ok('Every show residence has a best orbit frame', KEYS.every(k => Number.isInteger(CIN.best[k])));
 
 const browser = await chromium.launch();
@@ -66,6 +67,12 @@ try {
     const p1 = await S(page, () => window.__showcase.pos());
     ok('Dragging turns the tower', Math.abs(p1 - p0) > 10, `${p0.toFixed(1)} → ${p1.toFixed(1)}`);
   }
+  {
+    const z = () => S(page, () => +/scale\(([\d.]+)\)/.exec(document.querySelector('.world').style.transform)[1]);
+    const a = await z(); for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -120); await sleep(1500); const b = await z();
+    for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 120); await sleep(1500);
+    ok('The wheel moves the camera in on the tower and back', b > a + 0.3 && (await z()) < b - 0.3, `${a} → ${b}`);
+  }
   const U = READY.includes('6-R1') ? { key: '6-R1', level: 6, slot: 'R1', type: 'A', flat: 'Flat 01', id: 'K1-0601', area: /67/ } : { key: '7-R1', level: 7, slot: 'R1', type: 'D', flat: 'Flat 04', id: 'K1-0704', area: /57/ };
   await goto(page, U.key); await sleep(500);
   ok('Residences show as zones projected on their floor of the facade', await waitFor(page, k => !!document.querySelector(`[data-testid="zone-${k}"] polygon`), U.key, 8000));
@@ -87,13 +94,17 @@ try {
   ok('The walkthrough offers each room', (await page.$$('.tour-chips button')).length >= 2);
   await shot(page, '03-tour');
   await page.click('[data-testid=tour-back]');
+  ok('Leaving the rooms flies back out on film, with no cut', (await stage(page)) === 'out' && await waitFor(page, () => !!document.querySelector('[data-testid=walk-out].on'), null, 6000) && await waitFor(page, () => !!document.querySelector('[data-testid=dive-out].on'), null, 15000));
   ok('Back from the walkthrough returns to the tower', await atStage(page, 'home'));
   await S(page, u => window.__showcase.start({ kind: 'unit', level: u.level, slot: u.slot, type: u.type }), U);
   await atStage(page, 'model', 25000);
   await page.click('[data-testid=fav]'); await page.click('[data-testid=cmp]');
   ok('Favourites and compare toggles', await S(page, id => { const s = window.__store.getState(); return s.favorites.includes(id) && s.compare.includes(id); }, U.id));
+  await page.click('[data-testid=next-residence]');
+  ok('Next residence flies out, turns and dives into another one in the same take', await atStage(page, 'out', 3000) && await atStage(page, 'turn', 15000) && await atStage(page, 'model', 25000) && !(await page.getAttribute('[data-testid=dive-video]', 'src')).includes(`/${U.key}.mp4`));
   await page.click('[data-testid=back]');
   ok('Back returns to the tower', await atStage(page, 'home'));
+  ok('The stage never slips inside its frame', await S(page, () => { const e = document.querySelector('[data-testid=showcase]'); return e.scrollLeft === 0 && e.scrollTop === 0; }));
 
   /* ---------------- roof garden and Level 1 ---------------- */
   if (READY.includes('roof') && READY.includes('amenity')) {
