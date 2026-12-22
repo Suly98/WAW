@@ -4,9 +4,15 @@ import { useStore } from '@/state/store';
 import { flatName, levelLabel, money, num, roomName, t } from '@/i18n';
 import { CURRENCY, LEVELS, ROOF_LEVEL, TYPES, typeAt, unitId, type Slot } from '@/config/showcase';
 import CINEMA from '@/config/cinema.json';
+import LIGHT from '@/config/light.json';
 import { whatsappLink } from './links';
+import { ambience } from './ambience';
 
 /**
+ * The site opens on a dune at first light: the wind lifts the sand into the tower, and the film
+ * lands on a frame of the turn below. The tower can then be turned through 360° and through the
+ * day (afternoon, sunset, night), every light filmed from the same camera.
+ *
  * The visitor journey as one continuous camera move, rendered from the
  * building model and finished as photoreal film:
  *   home   the tower turns slowly; drag to turn it a full 360°, point at a residence
@@ -28,6 +34,8 @@ const N = C.frames, IW = C.size.w, IH = C.size.h;
 const keyOf = (p: Pick) => (p.kind === 'unit' ? `${p.level}-${p.slot}` : p.kind);
 const walkKey = (p: Pick) => (p.kind === 'unit' ? p.type : p.kind === 'roof' ? 'R' : 'L1');
 const SRC = {
+  light: (k: number, f: number) => `/media/orbit-${LIGHTS[k]}/f${String(f).padStart(3, '0')}.jpg?v=${LIGHT.version}`,
+  opening: `/media/opening.mp4?v=${LIGHT.version}`,
   frame: (f: number) => `/media/orbit/f${String(f).padStart(3, '0')}.jpg?v=${C.version}`,
   dive: (p: Pick) => `/media/dive/${keyOf(p)}.mp4?v=${C.version}`,
   divePoster: (p: Pick) => `/media/dive/${keyOf(p)}.jpg?v=${C.version}`,
@@ -40,6 +48,11 @@ const OUT = { walk: 2, dive: 1.4 };
 /** the opening move: the camera comes round the tower and settles on the hero view */
 const INTRO = { frames: 48, secs: 4.6, zoom: 1.5 };
 const MAX_ZOOM = 1.9;
+/** the same turn in every light, frame for frame: 0 afternoon, 1 sunset, 2 night */
+const LIGHTS = ['day', ...(LIGHT.lights as string[])];
+const LAST = LIGHTS.length - 1;
+const SEEN = 'k1-opening';
+const sunAt = (u: number) => ({ x: 14 + 292 * u, y: 30 - 20 * Math.cos(Math.PI * u) });
 const wrapF = (f: number) => ((f % N) + N) % N;
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 /** loading order: a coarse ring first, then the gaps — the tower can be turned while the rest streams in */
@@ -57,6 +70,10 @@ export function Showcase() {
   const [fit, setFit] = useState({ s: 1, ox: 0, oy: 0, w: 1280, h: 720 });
   const [film, setFilm] = useState<{ top: Film | null; under: Film | null }>({ top: null, under: null });   // the film on screen, and the one it is taking over from
   const [opened, setOpened] = useState(false);
+  const [opening, setOpening] = useState(false), [sound, setSound] = useState(false);
+  const film0 = useRef<HTMLVideoElement>(null), sunEl = useRef<SVGGElement>(null), sunIn = useRef<HTMLInputElement>(null), soundOn = useRef(false);
+  const sun = useRef({ v: 0, to: 0, from: 0, auto: true, ph: 0, asked: false, loaded: false });
+  const sets = useRef<(HTMLImageElement | null)[][]>([]);
   const [count, setCount] = useState(0), [tNow, setTNow] = useState(0);
   const [byTouch, setByTouch] = useState(false);
   const box = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null);
@@ -64,10 +81,40 @@ export function Showcase() {
   const world = useRef<HTMLDivElement>(null), cardEl = useRef<HTMLDivElement>(null), cardAt = useRef<{ x: number; y: number } | null>(null);
   const next = useRef<(() => void) | null>(null), outTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cam = useRef({ z: INTRO.zoom, zt: 1, x: 0, y: 0, fx: 0, fy: 0, mx: 0, my: 0, sx: 0, sy: 0, since: 0, calm: false });
-  const ctl = useRef({ pos: C.start, vel: 0, drag: null as null | { x: number; pos: number; t: number; moved: boolean }, hovering: false, lastMove: 0, hold: false, turn: null as null | { from: number; to: number; t0: number; dur: number; done: () => void }, dirty: true, stage: 'home' as Stage, suppressClick: false, intro: null as null | { t0: number }, introDone: false });
+  const ctl = useRef({ pos: C.start, vel: 0, drag: null as null | { x: number; pos: number; t: number; moved: boolean }, hovering: false, lastMove: 0, hold: false, turn: null as null | { from: number; to: number; t0: number; dur: number; done: () => void }, dirty: true, stage: 'home' as Stage, suppressClick: false, intro: null as null | { t0: number }, introDone: false, opening: false, landed: false });
   const imgs = useRef<(HTMLImageElement | null)[]>([]);
   const touch = useRef(false);
-  useEffect(() => { touch.current = window.matchMedia('(hover: none)').matches; if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ctl.current.hold = true; ctl.current.introDone = true; cam.current.calm = true; cam.current.z = 1; } }, []);
+  useEffect(() => { touch.current = window.matchMedia('(hover: none)').matches; if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ctl.current.hold = true; ctl.current.introDone = true; cam.current.calm = true; cam.current.z = 1; return; }
+    let seen = false; try { seen = !!sessionStorage.getItem(SEEN); sessionStorage.setItem(SEEN, '1'); } catch { /* private mode */ }
+    if (seen || !LIGHT.opening || (navigator as any).connection?.saveData) return;
+    ctl.current.opening = true; cam.current.z = 1; ctl.current.pos = LIGHT.opening.land; setOpening(true);
+  }, []);
+  /* the opening film: sand, wind, tower — then the camera simply carries on round it */
+  const endOpening = () => {
+    const c = ctl.current; if (!c.opening) return;
+    c.opening = false; c.landed = true; c.pos = LIGHT.opening!.land; c.dirty = true; c.intro = { t0: performance.now() };
+    setOpened(true); setOpening(false); setTimeout(() => film0.current?.pause(), 900);
+  };
+  useEffect(() => {
+    if (!opening) return; const v = film0.current; if (!v) { endOpening(); return; }
+    v.src = SRC.opening; v.play().catch(endOpening);
+    const slow = setTimeout(() => { if (v.currentTime < 0.05) endOpening(); }, 7000);
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') endOpening(); };
+    window.addEventListener('keydown', key); return () => { clearTimeout(slow); window.removeEventListener('keydown', key); };
+  }, [opening]);
+  const toggleSound = () => { const on = !soundOn.current; soundOn.current = on; setSound(on); if (film0.current) film0.current.muted = !on; ambience(on ? 1 : 0, sun.current.v); };
+  /* the other lights stream in on request, or by themselves on a desktop once the day is complete */
+  const loadLights = () => {
+    if (sun.current.asked || LAST === 0) return; sun.current.asked = true;
+    const list = ORDER.filter(f => !touch.current || f % 2 === 0).flatMap(f => LIGHTS.slice(1).map((_, k) => [k + 1, f] as const)); let n = 0, done = 0;
+    const load = () => {
+      if (n >= list.length) return; const [k, f] = list[n++], im = new Image(); im.decoding = 'async';
+      const fin = () => { if (++done === list.length) sun.current.loaded = true; load(); };
+      im.onload = () => { (sets.current[k] ||= new Array(N).fill(null))[f] = im; ctl.current.dirty = true; fin(); }; im.onerror = fin; im.src = SRC.light(k, f);
+    };
+    for (let j = 0; j < 6; j++) load();
+  };
+  const setSun = (v: number) => { sun.current.auto = false; sun.current.to = v; ctl.current.lastMove = performance.now(); loadLights(); };
   ctl.current.stage = stage; ctl.current.hovering = !!hover;
 
   const picks = useMemo(() => {
@@ -82,14 +129,14 @@ export function Showcase() {
   useEffect(() => {
     let alive = true, next = 0;
     imgs.current = new Array(N).fill(null);
-    let got = 0;
-    const open = () => { if (!alive) return; setOpened(true); const c = ctl.current; if (!c.introDone && !c.intro && c.stage === 'home') { c.intro = { t0: performance.now() }; c.pos = C.start - INTRO.frames; c.dirty = true; } };
+    let got = 0, all = 0;
+    const open = () => { if (!alive || ctl.current.opening || ctl.current.landed) return; setOpened(true); const c = ctl.current; if (!c.introDone && !c.intro && c.stage === 'home') { c.intro = { t0: performance.now() }; c.pos = C.start - INTRO.frames; c.dirty = true; } };
     const slow = setTimeout(open, 5000);
     const load = () => {
       if (!alive || next >= ORDER.length) return;
       const f = ORDER[next++], im = new Image();
       im.decoding = 'async';
-      im.onload = () => { if (!alive) return; imgs.current[f] = im; ctl.current.dirty = true; if (++got === INTRO_NEED) { clearTimeout(slow); open(); } load(); };
+      im.onload = () => { if (!alive) return; imgs.current[f] = im; ctl.current.dirty = true; if (++got === INTRO_NEED) { clearTimeout(slow); open(); } if (++all === N && !touch.current && !(navigator as any).connection?.saveData) loadLights(); load(); };
       im.onerror = () => load();
       im.src = SRC.frame(f);
     };
@@ -115,15 +162,24 @@ export function Showcase() {
       if (!i0) return;
       const x = F.ox * dpr, y = F.oy * dpr, w = IW * F.s * dpr, h = IH * F.s * dpr;
       g.globalAlpha = 1; g.drawImage(i0, x, y, w, h);
-      if (i1 && a > 0.02) { g.globalAlpha = a; g.drawImage(i1, x, y, w, h); g.globalAlpha = 1; }
+      if (i1 && a > 0.02) { g.globalAlpha = a; g.drawImage(i1, x, y, w, h); }
+      // the other lights lie over the day, on the same frame of the turn
+      const v = sun.current.v;
+      for (let k = Math.max(1, Math.floor(v)); k <= Math.min(LAST, Math.ceil(v)); k++) {
+        const L = sets.current[k], o = Math.min(1, v - k + 1); if (!L || o < 0.01) continue;
+        const near = [0, 1, -1, 2, -2].map(d => L[wrapF(f0 + d)]).find(Boolean), nx = L[wrapF(f0 + 1)]; if (!near) continue;
+        g.globalAlpha = o; g.drawImage(near, x, y, w, h);
+        if (nx && a > 0.02) { g.globalAlpha = a * o; g.drawImage(nx, x, y, w, h); }
+      }
+      g.globalAlpha = 1;
     };
     const tick = (now: number) => {
       const c = ctl.current, dt = Math.min(0.05, (now - last) / 1000); last = now;
       const before = c.pos;
       let introZ = 0;
       if (c.intro) {
-        const u = Math.min(1, (now - c.intro.t0) / (INTRO.secs * 1000)), e = 1 - Math.pow(1 - u, 3.2);
-        c.pos = C.start - INTRO.frames * (1 - e); introZ = (INTRO.zoom - 1) * (1 - e); c.lastMove = now;
+        const u = Math.min(1, (now - c.intro.t0) / (INTRO.secs * 1000)), e = c.landed ? ease(u) : 1 - Math.pow(1 - u, 3.2);
+        c.pos = C.start - INTRO.frames * (1 - e); introZ = c.landed ? 0 : (INTRO.zoom - 1) * (1 - e); c.lastMove = now;
         if (u >= 1) { c.intro = null; c.introDone = true; }
       }
       if (c.turn) {
@@ -135,6 +191,20 @@ export function Showcase() {
         else if (!c.hovering && !c.hold && now - c.lastMove > 2500) c.pos += dt * 2.6;        // the slow idle turn, paused while a residence is pointed at
       }
       if (c.pos !== before) c.dirty = true;
+      /* the sun: where the visitor puts it; the films are shot by day, so choosing a residence brings the day back */
+      const q = sun.current, v0 = q.v;
+      if (c.stage === 'home') {
+        if (q.auto && q.loaded && !c.hold && !c.hovering && !c.drag && !c.intro && now - c.lastMove > 6000) { q.ph += dt / 9; q.to = (LAST / 2) * (1 - Math.cos(q.ph)); }
+        const d = q.to - q.v; q.v = Math.abs(d) < 0.002 ? q.to : q.v + d * (1 - Math.exp(-dt * 3.2)); q.from = q.v;
+      } else if (c.turn) q.v = q.from * (1 - ease(Math.min(1, ((now - c.turn.t0) / (c.turn.dur * 1000)) * 1.1)));
+      else q.v = 0;
+      if (q.v !== v0) {
+        c.dirty = true; const u = LAST ? q.v / LAST : 0, at = sunAt(u);
+        if (sunEl.current) { sunEl.current.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`); sunEl.current.style.setProperty('--u', u.toFixed(3)); }
+        if (sunIn.current && document.activeElement !== sunIn.current) sunIn.current.value = String(q.v);
+        if (box.current) box.current.style.setProperty('--night', u.toFixed(3));
+        if (soundOn.current) ambience(1, q.v);
+      }
       if (c.dirty && (c.stage === 'home' || c.stage === 'turn' || c.stage === 'dive' || c.stage === 'out')) { c.dirty = false; draw(); }
       /* the camera itself: follows the pointer for depth, zooms with the wheel, and keeps drifting while a view is held */
       const m = cam.current, F = fitRef.current, held = c.stage === 'model' || c.stage === 'end', live = c.stage === 'home';
@@ -159,7 +229,7 @@ export function Showcase() {
 
   /* ---------- turning the tower by hand ---------- */
   const onDown = (e: React.PointerEvent) => {
-    if (stage !== 'home') return;
+    if (stage !== 'home' || ctl.current.opening) return;
     if (e.pointerType !== 'mouse') touch.current = true;
     if (ctl.current.intro) { ctl.current.intro = null; ctl.current.introDone = true; }   // the visitor takes the camera
     ctl.current.drag = { x: e.clientX, pos: ctl.current.pos, t: performance.now(), moved: false }; ctl.current.vel = 0; ctl.current.lastMove = performance.now();
@@ -189,7 +259,7 @@ export function Showcase() {
   useEffect(() => {
     const el = box.current; if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      if (ctl.current.stage !== 'home' || useStore.getState().panel) return; e.preventDefault();
+      if (ctl.current.stage !== 'home' || ctl.current.opening || useStore.getState().panel) return; e.preventDefault();
       const m = cam.current, F = fitRef.current; ctl.current.lastMove = performance.now();
       if (e.deltaY < 0) { m.fx = F.w / 2 - e.clientX; m.fy = F.h / 2 - e.clientY; }
       m.zt = Math.min(MAX_ZOOM, Math.max(1, m.zt * Math.exp(-e.deltaY * 0.0012)));
@@ -243,7 +313,7 @@ export function Showcase() {
     const target = C.best[keyOf(p)] ?? 0, d = ((((target - c.pos) % N) + N + N / 2) % N) - N / 2;
     c.vel = 0; c.drag = null; c.stage = 'turn';
     setStage('turn');
-    c.turn = { from: c.pos, to: c.pos + d, t0: performance.now(), dur: Math.min(2.4, 0.6 + (Math.abs(d) / N) * 3.8), done: () => { c.pos = target; c.dirty = true; playDive(); } };
+    c.turn = { from: c.pos, to: c.pos + d, t0: performance.now(), dur: Math.max(sun.current.v > 0.2 ? 1.8 : 0, Math.min(2.4, 0.6 + (Math.abs(d) / N) * 3.8)), done: () => { c.pos = target; sun.current.v = 0; c.dirty = true; playDive(); } };
   };
   const playDive = () => {
     setStage('dive');
@@ -274,7 +344,7 @@ export function Showcase() {
   }, [stage]);
   useEffect(() => { if (panel && stage === 'model') setCount(0); }, [panel]);
   // the residences list (and tests) can open a residence directly
-  useEffect(() => { (window as any).__showcase = { start, home, stage: () => stage, pos: () => ctl.current.pos, setPos: (f: number) => { ctl.current.pos = f; ctl.current.vel = 0; ctl.current.intro = null; ctl.current.introDone = true; ctl.current.dirty = true; }, hold: (on: boolean) => { ctl.current.hold = on; } }; });
+  useEffect(() => { (window as any).__showcase = { start, home, stage: () => stage, pos: () => ctl.current.pos, setPos: (f: number) => { ctl.current.pos = f; ctl.current.vel = 0; ctl.current.intro = null; ctl.current.introDone = true; ctl.current.dirty = true; }, sun: () => sun.current.v, lightsLoaded: () => sun.current.loaded, hold: (on: boolean) => { ctl.current.hold = on; } }; });
   const openRef = useStore(s => s.selected);
   useEffect(() => {
     if (!openRef) return; set({ selected: null });
@@ -307,7 +377,7 @@ export function Showcase() {
   const roomNow = W ? [...W.stops].reverse().find(s => tNow >= s.t - 0.15) : null;
 
   return (
-    <section ref={box} className={`show stage-${stage} ${hover ? 'has-hover' : ''} ${moving ? 'moving' : ''}`} data-testid="showcase" data-stage={stage}
+    <section ref={box} className={`show stage-${stage} ${hover ? 'has-hover' : ''} ${moving ? 'moving' : ''} ${opening ? 'opening' : ''}`} data-testid="showcase" data-stage={stage}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
       onPointerLeave={e => { if (e.pointerType === 'mouse') leave(); }}>
       <div ref={world} className="world">
@@ -337,8 +407,11 @@ export function Showcase() {
         onPlaying={() => { if (ctl.current.stage === 'tour') show('walk'); }} onTimeUpdate={e => setTNow((e.target as HTMLVideoElement).currentTime)} onEnded={() => setStage(q => (q === 'tour' ? 'end' : q))} />
       <video ref={walkOut} className={reel('walkOut')} muted playsInline preload="none" data-testid="walk-out" onPlaying={() => { if (outTimer.current) clearTimeout(outTimer.current); if (ctl.current.stage === 'out') show('walkOut'); }} onEnded={() => outDive()} />
       <video ref={diveOut} className={reel('diveOut')} muted playsInline preload="none" data-testid="dive-out" onPlaying={() => { if (outTimer.current) clearTimeout(outTimer.current); if (ctl.current.stage === 'out') show('diveOut'); }} onEnded={() => { if (ctl.current.stage === 'out') landed(); }} />
+      <video ref={film0} className={`fill opening-film ${opening ? 'on' : ''}`} muted playsInline preload="none" data-testid="opening-film" onPlaying={() => setOpened(true)} onEnded={endOpening} onError={endOpening} />
       </div>
       <div className="lens" aria-hidden />
+      {opening && <><p className="open-line">{t(lang, 'openLine')}</p><button className="open-skip" onClick={endOpening} data-testid="skip-opening">{t(lang, 'skipOpening')}</button></>}
+      <button className="sound" onPointerDown={e => e.stopPropagation()} onClick={toggleSound} aria-pressed={sound} data-testid="sound"><i aria-hidden className={sound ? 'on' : ''}><u /><u /><u /></i>{t(lang, sound ? 'soundOff' : 'soundOn')}</button>
       <div className={`veil ${opened ? 'open' : ''}`} aria-hidden><b>{t(lang, 'brand')}</b></div>
 
       {hover && card && stage === 'home' && (
@@ -361,6 +434,18 @@ export function Showcase() {
         </div>
       </div>
       <p className="home-hint"><span className="spin" aria-hidden>⟲</span> {t(lang, touch.current ? 'dragHintTouch' : 'dragHint')}</p>
+
+      {LAST > 0 && (
+        <div className="sunpath" data-testid="sunpath" onPointerDown={e => e.stopPropagation()}>
+          <svg viewBox="0 0 320 60" aria-hidden>
+            <line x1="0" y1="30" x2="320" y2="30" className="hz" />
+            <path d={Array.from({ length: 41 }, (_, i) => { const a = sunAt(i / 40); return `${i ? 'L' : 'M'}${a.x.toFixed(1)} ${a.y.toFixed(1)}`; }).join('')} className="arc" />
+            <g ref={sunEl} className="sun" transform="translate(14 10)"><circle r="13" className="halo" /><circle r="6" /></g>
+          </svg>
+          <input ref={sunIn} type="range" min={0} max={LAST} step={0.01} defaultValue={0} aria-label={t(lang, 'timeOfDay')} onChange={e => setSun(+e.target.value)} data-testid="sun" />
+          <div className="sun-names">{LIGHTS.map((l, k) => <button key={l} onClick={() => setSun(k)} data-testid={`light-${l}`}>{t(lang, l === 'day' ? 'lightDay' : l === 'sunset' ? 'lightSunset' : 'lightNight')}</button>)}</div>
+        </div>
+      )}
 
       {pick && stage !== 'home' && (
         <div className={`cap ${stage === 'turn' || stage === 'dive' ? 'on' : ''}`}><small>{where(pick)}</small><b>{title(pick)}</b></div>

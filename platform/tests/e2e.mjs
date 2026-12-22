@@ -42,8 +42,9 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
 const waitFor = (page, fn, arg, timeout = 30000) => page.waitForFunction(fn, arg, { timeout, polling: 200 }).then(() => true).catch(() => false);
 const stage = page => S(page, () => document.querySelector('[data-testid=showcase]').dataset.stage);
 const atStage = (page, s, timeout = 20000) => waitFor(page, s => document.querySelector('[data-testid=showcase]').dataset.stage === s, s, timeout);
-async function open(opts = { viewport: { width: 1280, height: 800 } }) {
+async function open(opts = { viewport: { width: 1280, height: 800 } }, opening = false) {
   const ctx = await browser.newContext(opts), page = await ctx.newPage(); page.setDefaultTimeout(30000);
+  if (!opening) await page.addInitScript(() => sessionStorage.setItem('k1-opening', '1'));   // returning visitor
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/favicon|fonts\.g|ERR_|Failed to load resource/.test(m.text())) errors.push(m.text()); });
@@ -53,7 +54,37 @@ async function open(opts = { viewport: { width: 1280, height: 800 } }) {
 }
 
 try {
+  /* ---------------- the opening film ---------------- */
+  {
+    const { page, errors } = await open(undefined, true);
+    ok('A first visit opens on the sand film, with the interface out of the way', await waitFor(page, () => { const v = document.querySelector('[data-testid=opening-film]'); return v.classList.contains('on') && v.currentTime > 0.5; }, null, 10000) && !(await page.isVisible('[data-testid=cta-explore]')));
+    await sleep(1500); await shot(page, '00-opening');
+    ok('The film hands over to the turning tower on the frame it lands on', await waitFor(page, () => !document.querySelector('[data-testid=showcase]').classList.contains('opening') && window.__showcase.pos() < 6, null, 20000));
+    await sleep(6000);
+    ok('Then the interface arrives over the tower', await page.isVisible('[data-testid=cta-explore]'));
+    await page.click('[data-testid=sound]');
+    ok('Sound is the visitor\'s choice', (await page.getAttribute('[data-testid=sound]', 'aria-pressed')) === 'true');
+    await page.reload(); await sleep(1500);
+    ok('The film plays once per visit', !(await page.evaluate(() => document.querySelector('[data-testid=showcase]').classList.contains('opening'))));
+    ok('No runtime errors in the opening', errors.length === 0, errors.slice(0, 3).join(' | '));
+    await page.context().close();
+  }
   const { page, errors } = await open();
+  /* ---------------- the sun (once the relit turns are published) ---------------- */
+  const LIT = await page.isVisible('[data-testid=sunpath]');
+  if (!LIT) console.log('note: no relit orbits published, sun path not tested');
+  if (LIT) {
+    ok('Every light of the day is served', (await Promise.all(['sunset', 'night'].flatMap(l => ['000', '120', '239'].map(f => served(`/media/orbit-${l}/f${f}.jpg`))))).every(Boolean));
+    await S(page, () => window.__showcase.hold(true));
+    const lum = () => S(page, () => { const c = document.querySelector('[data-testid=orbit]'), k = document.createElement('canvas'); k.width = 64; k.height = 36; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / (64 * 36 * 3); });
+    await sleep(6000); const day = await lum();
+    await page.click('[data-testid=light-sunset]'); await sleep(4000); await shot(page, '01a-sunset');
+    await page.click('[data-testid=light-night]'); await waitFor(page, () => window.__showcase.sun() === 2, null, 15000); await sleep(1500);
+    const night = await lum(); await shot(page, '01b-night');
+    ok('The sun path takes the tower into the night', night < day * 0.6, `${day.toFixed(0)} → ${night.toFixed(0)}`);
+    await page.click('[data-testid=light-day]'); await waitFor(page, () => window.__showcase.sun() === 0, null, 15000);
+    await S(page, () => window.__showcase.hold(false));
+  }
   /* ---------------- home: the turning tower with facade zones ---------------- */
   const goto = (pg, key) => S(pg, f => { window.__showcase.hold(true); window.__showcase.setPos(f); }, CIN.best[key]);
   ok('Home is the 360° tower, with no live 3D', await page.isVisible('[data-testid=orbit]') && (await page.$$('canvas')).length === 1);
@@ -84,8 +115,10 @@ try {
   ok('Even floors show flats 01-03, odd floors 04-06', labels.length > 0 && !/Level [2468] Flat 0[456]/.test(labels) && !/Level [3579] Flat 0[123]/.test(labels), labels.slice(0, 120));
 
   /* ---------------- turn → dive → model → walkthrough ---------------- */
+  if (LIT) { await page.click('[data-testid=light-night]'); await sleep(1500); } await page.hover(`[data-testid="zone-${U.key}"] polygon`);
   await page.click(`[data-testid="zone-${U.key}"] polygon`);
   ok('Choosing a residence turns the tower to it and dives in', ['turn', 'dive', 'model'].includes(await stage(page)) && (await page.getAttribute('[data-testid=dive-video]', 'src')).includes(`/media/dive/${U.key}.mp4`));
+  ok('Choosing at night brings the day back before the dive', await S(page, () => window.__showcase.sun()) < 0.01 || await waitFor(page, () => window.__showcase.sun() === 0, null, 3000));
   ok('The dive ends on the furnished model of that residence', await atStage(page, 'model', 25000));
   const ui = await page.textContent('[data-testid=model-ui]');
   ok('The model view shows the facts and the price', ui.includes(U.flat) && U.area.test(ui) && /(SAR|Sold)/.test(ui));

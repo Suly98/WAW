@@ -2,6 +2,7 @@ import type { Lang } from '@/state/store';
 
 const en = {
   brand: 'Kuthban 1', tagline: 'Residences · Muscat',
+  openLine: 'It begins with sand', skipOpening: 'Skip', soundOn: 'Sound on', soundOff: 'Sound off', timeOfDay: 'Time of day', lightDay: 'Afternoon', lightSunset: 'Sunset', lightNight: 'Night',
   dragHint: 'Drag to turn · scroll to move in · point at a residence', dragHintTouch: 'Drag to turn the tower · tap a residence', startsIn: 'Walkthrough in', replay: 'Watch again', nextRes: 'Next residence', backTower: 'Back to the tower', enterResidence: 'Enter the residence', walkStart: 'Start the walkthrough',
   heroTitle: 'Kuthban 1', heroSub: 'Forty-eight residences above boutique shops, with a private gym, prayer rooms and a roof terrace.',
   explore: 'View residences', film: 'Watch the film', tourBuilding: 'Building tour', availability: 'Availability', favorites: 'Favourites', compare: 'Compare', contact: 'Enquire',
@@ -29,6 +30,7 @@ const en = {
 type Dict = typeof en;
 const ar: Dict = {
   brand: 'كثبان ١', tagline: 'شقق سكنية · مسقط',
+  openLine: 'البداية… حبة رمل', skipOpening: 'تخطٍّ', soundOn: 'تشغيل الصوت', soundOff: 'إيقاف الصوت', timeOfDay: 'وقت اليوم', lightDay: 'العصر', lightSunset: 'الغروب', lightNight: 'الليل',
   dragHint: 'اسحب للتدوير · العجلة للتقريب · أشّر على أي شقة', dragHintTouch: 'اسحب لتدوير البرج · المس أي شقة', startsIn: 'تبدأ الجولة خلال', replay: 'شاهد مرة أخرى', nextRes: 'الشقة التالية', backTower: 'العودة إلى البرج', enterResidence: 'ادخل الشقة', walkStart: 'ابدأ الجولة',
   heroTitle: 'كثبان ١', heroSub: 'ثمانٍ وأربعون شقة فوق محلات راقية، مع نادٍ رياضي خاص ومصلى وسطح للسكان.',
   explore: 'استكشف الشقق', film: 'شاهد الفيلم', tourBuilding: 'جولة في المبنى', availability: 'الوحدات المتاحة', favorites: 'المفضلة', compare: 'المقارنة', contact: 'استفسار',
