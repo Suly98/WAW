@@ -149,6 +149,7 @@ export function diveShot(ctx: EngineContext, p: Pick): Shot {
   const [x0, x1, z0, z1] = t.rect, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, U = ctx.world(cx, t.y + 1.3, cz);
   const n = V(Math.sin(t.approach), 0, Math.cos(t.approach));
   const F = U.clone().add(n.clone().multiplyScalar(30)).add(V(0, 2.5, 0));
+  if (p.kind === 'unit' && p.slot === 'R2' && p.level <= 3) F.y = Math.max(F.y, 27);   // clear the neighbours' roofs and water tanks across the street
   const aC = Math.atan2(C.pos.x - C.target.x, C.pos.z - C.target.z), aM = t.approach + wrap(aC - t.approach) / 2;
   const M = U.clone().add(V(Math.sin(aM), 0, Math.cos(aM)).multiplyScalar(22)).add(V(0, 11, 0));
   const curve = new THREE.CatmullRomCurve3([S.pos, F, M, C.pos], false, 'centripetal');

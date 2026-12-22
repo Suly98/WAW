@@ -383,7 +383,7 @@ html[dir='rtl'] .rescard b { font-family: var(--ar); font-size: 1.05rem; }
   .m-head { top: 72px; max-width: 86vw; }
   .m-head .facts-line { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; font-size: .84rem; }
   .m-head .facts-line li { border: 0; padding: 0; }
-  .model-ui { background: linear-gradient(180deg, rgba(8,12,26,.82) 0%, rgba(8,12,26,0) 40%), linear-gradient(0deg, rgba(8,12,26,.85) 0%, rgba(8,12,26,0) 34%) !important; }
+  .model-ui { background: linear-gradient(180deg, rgba(5,8,20,.95) 0%, rgba(5,8,20,.86) 28%, rgba(5,8,20,0) 46%), linear-gradient(0deg, rgba(8,12,26,.85) 0%, rgba(8,12,26,0) 34%) !important; }
   .m-actions { bottom: 14px; }
   .m-actions button, .m-actions a { flex: 1; padding: .75em .8em; font-size: .8rem; }
   .m-actions .primary { flex-basis: 100%; }
@@ -418,6 +418,7 @@ html[dir='rtl'] .rescard b { font-family: var(--ar); font-size: 1.05rem; }
 .veil { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: #0a0d14; pointer-events: none; transition: opacity 1.5s ease .1s, visibility 0s linear 1.7s; }
 .veil b { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 6vw, 4.4rem); color: var(--gold-2); transition: transform 1.6s cubic-bezier(.3, 0, .2, 1), opacity .8s ease; }
 .veil.open { opacity: 0; visibility: hidden; } .veil.open b { transform: scale(1.25); opacity: 0; }
+@media (min-width: 761px) { html[dir='rtl'] .show:has(.zcard) .home-copy { opacity: .15; } }
 /* interface planes sit at different depths and answer the pointer */
 .show { perspective: 1200px; }
 .show .home-copy { translate: calc(var(--mx, 0) * 9px) calc(var(--my, 0) * 6px); }
