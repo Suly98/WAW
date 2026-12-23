@@ -122,7 +122,8 @@ const scenarios = {
     ok('The visit continues into the rooms by itself', await atStage(page, 'tour', 14000)); await sleep(700); await settled(page); await sleep(500); await shot(page, '03-room');
     ok('The price stays in view in the rooms', /SAR/.test(await page.textContent('.r-top')) || /Sold/.test(await page.textContent('.r-top')));
     ok('One room leads to the next', await waitFor(page, () => window.__showcase.room() === 1, null, 14000));
-    await settled(page); await page.click('[data-testid=room-bedroom]'); ok('Any room can be opened directly', await waitFor(page, () => window.__showcase.room() === 2, null, 4000));
+    await settled(page); await sleep(1500); const line = await S(page, () => [...document.querySelectorAll('.r-foot nav button')].slice(0, 3).map(b => +getComputedStyle(b, '::after').transform.match(/matrix\(([\d.]+)|none/)[1] || (getComputedStyle(b, '::after').transform === 'none' ? 1 : 0)));
+    ok('The line under the rooms fills as the visit goes on', line[0] === 1 && line[1] > 0.05 && line[1] < 1 && line[2] === 0, line.join(', ')); await page.click('[data-testid=room-bedroom]'); ok('Any room can be opened directly', await waitFor(page, () => window.__showcase.room() === 2, null, 4000));
     await page.click('[data-testid=hold]'); await settled(page); await sleep(8500); ok('Pausing holds the room', await S(page, () => window.__showcase.room()) === 2); await page.click('[data-testid=hold]');
     ok('After the last room the visit ends on the tower at sunset', await atStage(page, 'end', 30000) && await waitFor(page, () => window.__showcase.sun() === 1, null, 3000));
     await settled(page); await sleep(2200); await shot(page, '04-end');

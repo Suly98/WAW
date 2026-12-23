@@ -136,8 +136,8 @@ html[dir='rtl'] .stage-model .shade { background: linear-gradient(to left, rgba(
 .r-foot nav { display: flex; gap: 14px; align-items: flex-end; }
 .r-foot nav button { position: relative; flex: 1; min-height: 44px; padding-top: 14px; font-size: .875rem; color: var(--soft); transition: color .3s; } .r-foot nav button:hover, .r-foot nav .on { color: var(--shell); }
 .r-foot nav button:not(.hold)::before, .r-foot nav button:not(.hold)::after { content: ''; position: absolute; inset-inline: 0; top: 0; height: 2px; background: rgba(251, 239, 224, .3); }
-.r-foot nav button:not(.hold)::after { background: var(--sand); transform: scaleX(0); transform-origin: left; } html[dir='rtl'] .r-foot nav button::after { transform-origin: right; }
-.r-foot nav .past::after { transform: none; } .r-foot nav .on::after { transform: scaleX(var(--p, 0)); }
+.r-foot nav button:not(.hold)::after { background: var(--sand); transform: scaleX(0); transform-origin: left; } html[dir='rtl'] .r-foot nav button:not(.hold)::after { transform-origin: right; }
+.r-foot nav button.past:not(.hold)::after { transform: none; } .r-foot nav button.on:not(.hold)::after { transform: scaleX(var(--p, 0)); }
 .r-foot nav .hold { flex: none; width: 44px; display: grid; place-items: center; padding: 0; }
 .hold i { width: 12px; height: 14px; } .hold .pause { border-inline: 4px solid var(--shell); } .hold .play { border-left: 13px solid var(--shell); border-block: 8px solid transparent; height: 0; }
 
