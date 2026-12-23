@@ -81,7 +81,7 @@ export function Showcase() {
   const world = useRef<HTMLDivElement>(null), cardEl = useRef<HTMLDivElement>(null), cardAt = useRef<{ x: number; y: number } | null>(null);
   const next = useRef<(() => void) | null>(null), outTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cam = useRef({ z: INTRO.zoom, zt: 1, x: 0, y: 0, fx: 0, fy: 0, mx: 0, my: 0, sx: 0, sy: 0, since: 0, calm: false });
-  const ctl = useRef({ pos: C.start, vel: 0, drag: null as null | { x: number; pos: number; t: number; moved: boolean }, hovering: false, lastMove: 0, hold: false, turn: null as null | { from: number; to: number; t0: number; dur: number; done: () => void }, dirty: true, stage: 'home' as Stage, suppressClick: false, intro: null as null | { t0: number }, introDone: false, opening: false, landed: false });
+  const ctl = useRef({ pos: C.start, vel: 0, drag: null as null | { x: number; pos: number; to: number; moved: boolean }, hovering: false, lastMove: 0, hold: false, turn: null as null | { from: number; to: number; t0: number; dur: number; done: () => void }, dirty: true, stage: 'home' as Stage, suppressClick: false, intro: null as null | { t0: number }, introDone: false, opening: false, landed: false });
   const imgs = useRef<(HTMLImageElement | null)[]>([]);
   const touch = useRef(false);
   useEffect(() => { touch.current = window.matchMedia('(hover: none)').matches; if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ctl.current.hold = true; ctl.current.introDone = true; cam.current.calm = true; cam.current.z = 1; return; }
@@ -186,6 +186,9 @@ export function Showcase() {
         const u = Math.min(1, (now - c.turn.t0) / (c.turn.dur * 1000));
         c.pos = c.turn.from + (c.turn.to - c.turn.from) * ease(u);
         if (u >= 1) { const done = c.turn.done; c.pos = c.turn.to; c.turn = null; done(); }
+      } else if (c.drag?.moved) {   // the tower glides after the finger, and leaves it at the speed it was turning
+        const step = (c.drag.to - c.pos) * (1 - Math.exp(-dt * 18)); c.pos += step;
+        if (dt > 0) c.vel += (Math.max(-150, Math.min(150, step / dt)) - c.vel) * 0.35;
       } else if (c.stage === 'home' && !c.drag && !c.intro) {
         if (Math.abs(c.vel) > 0.05) { c.pos += c.vel * dt; c.vel *= Math.pow(0.04, dt); }   // inertia after a drag
         else if (!c.hovering && !c.hold && now - c.lastMove > 2500) c.pos += dt * 2.6;        // the slow idle turn, paused while a residence is pointed at
@@ -219,8 +222,9 @@ export function Showcase() {
       if (world.current) world.current.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${Z.toFixed(5)})`;
       if (box.current) { box.current.style.setProperty('--mx', m.sx.toFixed(3)); box.current.style.setProperty('--my', m.sy.toFixed(3)); }
       if (cardEl.current && cardAt.current) { cardEl.current.style.left = `${F.w / 2 + (cardAt.current.x - F.w / 2) * Z + tx}px`; cardEl.current.style.top = `${F.h / 2 + (cardAt.current.y - F.h / 2) * Z + ty}px`; }
-      const f = wrapF(Math.round(c.pos)); if (f !== lastFi) { lastFi = f; setFi(f); }
-      const mv = !!c.turn || !!c.intro || !!(c.drag && c.drag.moved) || Math.abs(c.vel) > 2; setMoving(m => (m !== mv ? mv : m));
+      const f = wrapF(Math.round(c.pos)); const mv = !!c.turn || !!c.intro || !!(c.drag && c.drag.moved) || Math.abs(c.vel) > 2;
+      if (!mv && f !== lastFi) { lastFi = f; setFi(f); }   // the zones are hidden while the tower turns: nothing to redraw until it rests
+      setMoving(m => (m !== mv ? mv : m));
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -229,20 +233,19 @@ export function Showcase() {
 
   /* ---------- turning the tower by hand ---------- */
   const onDown = (e: React.PointerEvent) => {
-    if (stage !== 'home' || ctl.current.opening) return;
+    if (stage !== 'home' || ctl.current.opening || !e.isPrimary) return;
     if (e.pointerType !== 'mouse') touch.current = true;
     if (ctl.current.intro) { ctl.current.intro = null; ctl.current.introDone = true; }   // the visitor takes the camera
-    ctl.current.drag = { x: e.clientX, pos: ctl.current.pos, t: performance.now(), moved: false }; ctl.current.vel = 0; ctl.current.lastMove = performance.now();
+    ctl.current.drag = { x: e.clientX, pos: ctl.current.pos, to: ctl.current.pos, moved: false }; ctl.current.vel = 0; ctl.current.lastMove = performance.now();
   };
   const onMove = (e: React.PointerEvent) => {
     const c = ctl.current; c.lastMove = performance.now();
     if (e.pointerType === 'mouse') { cam.current.mx = (e.clientX / fitRef.current.w) * 2 - 1; cam.current.my = (e.clientY / fitRef.current.h) * 2 - 1; }
-    if (!c.drag) return;
+    if (!c.drag || !e.isPrimary) return;
     const dx = e.clientX - c.drag.x;
-    if (!c.drag.moved && Math.abs(dx) > 6) { c.drag.moved = true; setHover(null); (e.currentTarget as Element).setPointerCapture?.(e.pointerId); }
+    if (!c.drag.moved && Math.abs(dx) > 6) { c.drag.moved = true; c.drag.x = e.clientX; setHover(null); (e.currentTarget as Element).setPointerCapture?.(e.pointerId); }
     if (c.drag.moved) {
-      const k = N / Math.max(600, fitRef.current.w * 1.25), np = c.drag.pos - dx * k, now = performance.now();
-      c.vel = ((np - c.pos) / Math.max(0.008, (now - c.drag.t) / 1000)) * 0.6 + c.vel * 0.4; c.drag.t = now; c.pos = np;
+      c.drag.to = c.drag.pos - (e.clientX - c.drag.x) * (N / Math.max(600, fitRef.current.w * 1.25));
     }
   };
   const onUp = () => { const c = ctl.current; if (c.drag?.moved) { c.suppressClick = true; setTimeout(() => (c.suppressClick = false), 50); } else c.vel = 0; c.drag = null; };

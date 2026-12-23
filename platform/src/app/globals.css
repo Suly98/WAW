@@ -399,7 +399,7 @@ html[dir='rtl'] .rescard b { font-family: var(--ar); font-size: 1.05rem; }
 @media (max-width: 900px) { .show.has-hover .home-copy, .show.has-hover .home-hint { opacity: 0; pointer-events: none; } .show.has-hover .home-copy .hero-cta { pointer-events: none; } }
 
 /* ---------- 360° tower and the single-take journey ---------- */
-.orbit { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.orbit { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 .show.moving .orbit { cursor: grabbing; }
 .show .zones { z-index: 1; pointer-events: none; transition: opacity .25s ease; }
 .zones .zone { pointer-events: auto; cursor: pointer; outline: none; }
@@ -476,3 +476,5 @@ html[dir='rtl'] .sunpath svg { transform: scaleX(-1); }
 @media (max-width: 1180px) { .show .home-hint { display: none; } }
 @media (max-width: 760px) { .sound { bottom: auto; top: 74px; inset-inline-start: 14px; padding: .5em 1em; } .sunpath { bottom: 12px; } .show .home-copy { bottom: 128px; } .show .home-hint { display: none; } }
 @media (max-width: 900px) { .show.has-hover .sunpath, .show.has-hover .sound { opacity: 0; pointer-events: none; } }
+/* a drag that starts anywhere on the tower, zones included, belongs to the tower: the browser must not take it for a scroll */
+.world, .world * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

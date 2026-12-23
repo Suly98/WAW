@@ -192,6 +192,19 @@ try {
   {
     const { page, errors } = await open({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
     ok('No horizontal overflow on phones', await S(page, () => document.documentElement.scrollWidth <= window.innerWidth));
+    {   // a finger that lands on the facade, where the zones are, must turn the tower as surely as one beside it
+      await goto(page, U.key); await sleep(500);
+      const at = await S(page, () => { for (let y = 200; y < 600; y += 20) for (let x = 330; x > 200; x -= 10) if (document.elementFromPoint(x, y)?.closest('.zone')) return { x, y }; return null; });
+      await S(page, () => { window.__pc = 0; window.__path = []; document.addEventListener('pointercancel', () => window.__pc++, true); const f = () => { window.__path.push(window.__showcase.pos()); if (window.__path) requestAnimationFrame(f); }; f(); });
+      const cdp = await page.context().newCDPSession(page), from = await S(page, () => window.__showcase.pos());
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+      for (let i = 1; i <= 30; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x - i * 6, y: at.y + i }] }); await sleep(16); }
+      await sleep(250);
+      const r = await S(page, () => ({ pos: window.__showcase.pos(), cancelled: window.__pc, jump: Math.max(...window.__path.slice(1).map((v, i) => Math.abs(v - window.__path[i]))) }));
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      ok('A finger on the facade turns the tower all the way, with no jumps', r.cancelled === 0 && r.pos - from > 60 && r.jump < 12, JSON.stringify({ turned: +(r.pos - from).toFixed(1), ...r }));
+      await sleep(1500);
+    }
     await goto(page, U.key); await sleep(500);
     await page.tap(`[data-testid="zone-${U.key}"] polygon`);
     ok('On touch the first tap shows the card with an Enter button', (await stage(page)) === 'home' && await page.isVisible('[data-testid=zone-enter]'));
