@@ -5,5 +5,5 @@
  */
 /** Internal model page backdrop: the first frame of the 360° tower (the public site turns the tower itself, see Showcase). */
 export const HERO_VIDEO = '';
-export const HERO_IMAGE = '/media/orbit/f000.jpg';
+export const HERO_IMAGE = '/media/turn/day/f000.webp';
 export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || '96872220255';

@@ -8,7 +8,7 @@
  *   media-src/hf/<shot>.mp4             the photoreal version of a shot (Higgsfield), when there is one
  * Outputs
  *   media-src/clips/<shot>.mp4          24 fps master of each render (what is sent for the photoreal pass)   [--clips]
- *   public/media/orbit/f###.jpg + zones.json, public/media/dive/<key>.mp4|.jpg, public/media/walk/<W>.mp4|.jpg
+ *   media-src/web/orbit/f###.jpg + zones.json, media-src/web/dive/<key>.mp4|.jpg, media-src/web/walk/<W>.mp4|.jpg
  *   src/config/cinema.json              frame count, best frame per residence, walkthrough room times
  */
 import { execFileSync } from 'child_process';
@@ -17,7 +17,7 @@ import path from 'path';
 import sharp from 'sharp';
 
 const args = process.argv.slice(2), has = k => args.includes('--' + k), opt = k => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : null; };
-const FR = 'media-src/frames', HF = 'media-src/hf', CL = 'media-src/clips', PUB = 'public/media', FPS = 24, W = 1280, H = 720;
+const FR = 'media-src/frames', HF = 'media-src/hf', CL = 'media-src/clips', PUB = 'media-src/web', FPS = 24, W = 1280, H = 720;
 const only = opt('only') ? new Set(opt('only').split(',')) : null;
 const LOOP = 15;   // orbit frames repeated after the full turn (seam blend)
 const ff = a => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a], { stdio: 'inherit' });

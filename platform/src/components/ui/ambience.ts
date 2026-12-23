@@ -15,3 +15,13 @@ export function ambience(level: number, sun: number) {
   if (level > 0) ctx!.resume().catch(() => {});
   gain.gain.setTargetAtTime(level * (0.5 - sun * 0.12), ctx!.currentTime, 0.6); low.frequency.setTargetAtTime(760 - sun * 230, ctx!.currentTime, 0.6);
 }
+
+/** a gust as the sand takes a scene away; silent unless the visitor has turned the sound on */
+export function gustOf(secs: number) {
+  if (!ctx || ctx.state !== 'running' || gain.gain.value < 0.02) return; const t = ctx.currentTime, len = secs + 0.5;
+  const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(), band = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = buf; band.type = 'bandpass'; band.Q.value = 0.7;
+  band.frequency.setValueAtTime(320, t); band.frequency.exponentialRampToValueAtTime(2600, t + secs * 0.55); band.frequency.exponentialRampToValueAtTime(700, t + len);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + secs * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  src.connect(band).connect(g).connect(ctx.destination); src.start(); src.stop(t + len);
+}

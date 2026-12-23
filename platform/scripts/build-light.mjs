@@ -1,12 +1,12 @@
 /**
  * The day on the tower, and the film that opens the site.
  *   node scripts/build-light.mjs [--only sunset,night,opening]
- *   media-src/hf/orbit-sunset.mp4, orbit-night.mp4   the orbit relit, frame-matched to the day orbit → public/media/orbit-<light>/f###.jpg
- *   media-src/hf/opening.mp4                          the sand opening, landing on orbit frame LAND     → public/media/opening.mp4
+ *   media-src/hf/orbit-sunset.mp4, orbit-night.mp4   the orbit relit, frame-matched to the day orbit → media-src/web/orbit-<light>/f###.jpg
+ *   media-src/hf/opening.mp4                          the sand opening, landing on orbit frame LAND     → media-src/web/opening.mp4
  * Run scripts/build-cinema.mjs first when the day orbit itself changes.
  */
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import sharp from 'sharp';
-const HF = 'media-src/hf', PUB = 'public/media', W = 1280, H = 720, N = 240, LOOP = 15, LAND = 192, CUT = 204, JOIN = 10;
+const HF = 'media-src/hf', PUB = 'media-src/web', W = 1280, H = 720, N = 240, LOOP = 15, LAND = 192, CUT = 204, JOIN = 10;
 const i = process.argv.indexOf('--only'), only = i > 0 ? process.argv[i + 1].split(',') : ['sunset', 'night', 'opening'];
 const ff = a => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a], { stdio: 'inherit' });
 const lights = [];

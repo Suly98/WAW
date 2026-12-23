@@ -36,7 +36,7 @@ export const useStore = create<State>((set, get) => ({
   stopTour: () => set({ mode: 'explore', tour: null, caption: null })
 }));
 export function hydrateStore() {
-  useStore.setState({ favorites: load('favorites', [] as string[]), compare: load('compare', [] as string[]), lang: load('lang', 'en' as Lang), quality: load('quality', defaultQuality()) });
+  useStore.setState({ favorites: load('favorites', [] as string[]), compare: load('compare', [] as string[]), lang: load('lang', (navigator.language?.startsWith('ar') ? 'ar' : 'en') as Lang), quality: load('quality', defaultQuality()) });
 }
 export function defaultQuality(): Quality {
   if (typeof window === 'undefined') return 'high';
