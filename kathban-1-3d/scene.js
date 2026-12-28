@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const SKY = '#b9d3ea';
+const SKY = '#b4d0ea';
 const MIN_CAMERA_HEIGHT = 0.3;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -16,32 +16,34 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(SKY);
-scene.fog = new THREE.Fog(SKY, 10, 250);
+scene.fog = new THREE.Fog(SKY, 8, 160); // same colour as the sky, so the ground fades into it
 
-const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 5000);
-camera.position.set(3, 2.2, 4);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 5000);
+camera.position.set(2.6, 1.7, 4.2);
 
+// Light
+scene.add(new THREE.HemisphereLight('#cfe3f7', '#8c8c88', 1.3));
+const sun = new THREE.DirectionalLight('#fff3e2', 2.6);
+sun.position.set(5, 7, 1.5);
+sun.castShadow = true;
+// PCFSoftShadowMap ignores shadow.radius: the softness of the edge comes from the size of a shadow pixel
+sun.shadow.mapSize.set(512, 512);
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
+sun.shadow.normalBias = 0.045;
+scene.add(sun);
+
+// Ground, 4 km wide
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(4000, 4000),
-  new THREE.MeshStandardMaterial({ color: '#8f8f8c', roughness: 0.95 }));
+  new THREE.MeshStandardMaterial({ color: '#8d8e90', roughness: 1 }));
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
-scene.add(new THREE.HemisphereLight('#cfe3f7', '#8a8577', 1.1));
-
-const sun = new THREE.DirectionalLight('#fff2df', 2.6);
-sun.position.set(6, 10, 4);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 });
-sun.shadow.normalBias = 0.01;
-sun.shadow.radius = 4;
-scene.add(sun);
-
+// 1 m test cube. Its sunny faces cast the shadow (not its base, which lies on the ground and leaves a light gap)
 const cube = new THREE.Mesh(
   new THREE.BoxGeometry(1, 1, 1),
-  new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }));
+  new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6, shadowSide: THREE.FrontSide }));
 cube.position.y = 0.5;
 cube.castShadow = cube.receiveShadow = true;
 scene.add(cube);
@@ -49,12 +51,6 @@ scene.add(cube);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.target.set(0, 0.5, 0);
-
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
 
 // Clamp the height instead of using maxPolarAngle, which would move shots that look upwards.
 // The distance to the target is kept, so dragging against the ground never pulls the camera in.
@@ -67,6 +63,12 @@ function keepAboveGround() {
   camera.position.set(target.x + dx * scale, MIN_CAMERA_HEIGHT, target.z + dz * scale);
   camera.lookAt(target);
 }
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
 
 let ready = false;
 renderer.setAnimationLoop(() => {
