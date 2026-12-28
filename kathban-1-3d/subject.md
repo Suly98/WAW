@@ -145,3 +145,11 @@ Seen on the two renders, PDF p.1 and p.2. Both are at dusk, so the sampled colou
 ## Reference pictures
 
 In `refs/`, taken from the PDF: `01-render-front.jpg` (p.1), `02-render-corner.jpg` (p.2), `03-ground-floor-plan.jpg` (p.3), `04-flat-03-plan-with-key.jpg` (p.6).
+
+## Chosen for the 3D model (not in the file)
+
+- The rear roof (14.2 x 8.3 m, same height as the main roof): PDF p.2 shows only its left end.
+- How far the bands go back along the sides: low planter 20.75 m, high planter, main roof and high roof 11.75 m.
+- The back and right facades: the balconies are where the flat plans put them, the rest repeats the style of the front.
+- The lift room under the high roof, 6 x 6 m, and the low wall around the roof.
+- The shop signs have no text.
